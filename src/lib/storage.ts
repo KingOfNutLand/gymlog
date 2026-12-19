@@ -1,0 +1,275 @@
+import { openDB, DBSchema, IDBPDatabase } from 'idb';
+import { UserData, WorkoutSession, BodyMeasurement, Exercise, WorkoutDay } from '@/types';
+
+interface GymLogDB extends DBSchema {
+  userData: {
+    key: string;
+    value: UserData;
+  };
+  exercises: {
+    key: string;
+    value: Exercise;
+  };
+  workoutSessions: {
+    key: string;
+    value: WorkoutSession;
+    indexes: { 'by-date': number };
+  };
+  bodyMeasurements: {
+    key: string;
+    value: BodyMeasurement;
+    indexes: { 'by-date': number };
+  };
+}
+
+const DB_NAME = 'gymlog-db';
+const DB_VERSION = 2;
+
+let dbPromise: Promise<IDBPDatabase<GymLogDB>> | null = null;
+
+export function getDB(): Promise<IDBPDatabase<GymLogDB>> {
+  if (!dbPromise) {
+    dbPromise = openDB<GymLogDB>(DB_NAME, DB_VERSION, {
+      upgrade(db, oldVersion) {
+        if (!db.objectStoreNames.contains('userData')) {
+          db.createObjectStore('userData');
+        }
+        if (!db.objectStoreNames.contains('exercises')) {
+          db.createObjectStore('exercises', { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains('workoutSessions')) {
+          const wsStore = db.createObjectStore('workoutSessions', { keyPath: 'id' });
+          wsStore.createIndex('by-date', 'startedAt');
+        }
+        if (!db.objectStoreNames.contains('bodyMeasurements')) {
+          const bmStore = db.createObjectStore('bodyMeasurements', { keyPath: 'id' });
+          bmStore.createIndex('by-date', 'date');
+        }
+        // Migration for existing v1 databases
+        if (oldVersion < 2) {
+          // Add workoutDays index if needed - stored in userData, no separate store needed
+        }
+      },
+    });
+  }
+  return dbPromise;
+}
+
+const DEFAULT_USER_DATA: UserData = {
+  workouts: [],
+  workoutDays: [],
+  customExercises: [],
+  bodyMeasurements: [],
+  language: 'en',
+  theme: 'system',
+};
+
+export async function getUserData(): Promise<UserData> {
+  const db = await getDB();
+  const data = await db.get('userData', 'main');
+  if (!data) return DEFAULT_USER_DATA;
+  // Migrate data saved before workout days / custom exercises existed
+  return {
+    ...DEFAULT_USER_DATA,
+    ...data,
+    // UI is English-only; force any legacy Thai preference to English.
+    language: 'en',
+    workouts: data.workouts ?? [],
+    workoutDays: data.workoutDays ?? [],
+    customExercises: data.customExercises ?? [],
+    bodyMeasurements: data.bodyMeasurements ?? [],
+  };
+}
+
+export async function saveUserData(data: UserData): Promise<void> {
+  const db = await getDB();
+  await db.put('userData', { ...data, language: 'en' }, 'main');
+}
+
+export async function updateUserData(updater: (data: UserData) => UserData): Promise<UserData> {
+  const data = await getUserData();
+  const updated = updater(data);
+  await saveUserData(updated);
+  return updated;
+}
+
+export async function addWorkoutSession(session: WorkoutSession): Promise<void> {
+  const db = await getDB();
+  const tx = db.transaction('workoutSessions', 'readwrite');
+  await tx.store.put(session);
+  await tx.done;
+  
+  await updateUserData(d => ({
+    ...d,
+    workouts: [session, ...d.workouts].slice(0, 500)
+  }));
+}
+
+export async function getWorkoutSessions(limit = 50): Promise<WorkoutSession[]> {
+  const db = await getDB();
+  const sessions = await db.getAllFromIndex('workoutSessions', 'by-date', undefined, limit);
+  return sessions.reverse();
+}
+
+export async function getWorkoutSession(id: string): Promise<WorkoutSession | undefined> {
+  const db = await getDB();
+  return db.get('workoutSessions', id);
+}
+
+export async function addBodyMeasurement(measurement: BodyMeasurement): Promise<void> {
+  const db = await getDB();
+  const tx = db.transaction('bodyMeasurements', 'readwrite');
+  await tx.store.put(measurement);
+  await tx.done;
+  
+  await updateUserData(d => ({
+    ...d,
+    bodyMeasurements: [measurement, ...d.bodyMeasurements].slice(0, 200)
+  }));
+}
+
+export async function getBodyMeasurements(limit = 50): Promise<BodyMeasurement[]> {
+  const db = await getDB();
+  const measurements = await db.getAllFromIndex('bodyMeasurements', 'by-date', undefined, limit);
+  return measurements.reverse();
+}
+
+export async function deleteBodyMeasurement(id: string): Promise<void> {
+  const db = await getDB();
+  await db.delete('bodyMeasurements', id);
+  await updateUserData(d => ({
+    ...d,
+    bodyMeasurements: d.bodyMeasurements.filter(m => m.id !== id)
+  }));
+}
+
+// ---------- Custom Exercises ----------
+
+export async function getCustomExercises(): Promise<Exercise[]> {
+  const userData = await getUserData();
+  return userData.customExercises;
+}
+
+export async function addCustomExercise(exercise: Exercise): Promise<void> {
+  const db = await getDB();
+  const tx = db.transaction('exercises', 'readwrite');
+  await tx.store.put(exercise);
+  await tx.done;
+  await updateUserData(d => ({
+    ...d,
+    customExercises: [...d.customExercises.filter(e => e.id !== exercise.id), exercise]
+  }));
+}
+
+export async function deleteCustomExercise(id: string): Promise<void> {
+  const db = await getDB();
+  const tx = db.transaction('exercises', 'readwrite');
+  await tx.store.delete(id);
+  await tx.done;
+  await updateUserData(d => ({
+    ...d,
+    customExercises: d.customExercises.filter(e => e.id !== id)
+  }));
+}
+
+// ---------- Workout Days ----------
+
+export async function getWorkoutDays(): Promise<WorkoutDay[]> {
+  const userData = await getUserData();
+  return userData.workoutDays;
+}
+
+export async function addWorkoutDay(day: WorkoutDay): Promise<void> {
+  await updateUserData(d => ({
+    ...d,
+    workoutDays: [...d.workoutDays.filter(wd => wd.id !== day.id), day]
+  }));
+}
+
+export async function deleteWorkoutDay(id: string): Promise<void> {
+  const db = await getDB();
+  const tx = db.transaction(['userData', 'workoutSessions'], 'readwrite');
+
+  const data = await tx.objectStore('userData').get('main');
+  if (data) {
+    const updated: UserData = {
+      ...DEFAULT_USER_DATA,
+      ...data,
+      language: 'en',
+      workouts: (data.workouts ?? []).map(w => w.workoutDayId === id ? { ...w, workoutDayId: undefined } : w),
+      workoutDays: (data.workoutDays ?? []).filter(wd => wd.id !== id),
+    };
+    await tx.objectStore('userData').put(updated, 'main');
+  }
+
+  const sessions = await tx.objectStore('workoutSessions').getAll();
+  for (const session of sessions) {
+    if (session.workoutDayId === id) {
+      await tx.objectStore('workoutSessions').put({ ...session, workoutDayId: undefined });
+    }
+  }
+
+  await tx.done;
+}
+
+// ---------- Export / Import ----------
+
+export async function exportData(): Promise<string> {
+  const userData = await getUserData();
+  const db = await getDB();
+  const workouts = await db.getAll('workoutSessions');
+  const measurements = await db.getAll('bodyMeasurements');
+  
+  const exportData = {
+    version: 2,
+    exportedAt: Date.now(),
+    userData,
+    workouts,
+    measurements,
+  };
+  
+  return JSON.stringify(exportData, null, 2);
+}
+
+export async function importData(json: string): Promise<void> {
+  const data = JSON.parse(json);
+  
+  if (data.userData) {
+    await saveUserData(data.userData);
+  }
+  
+  const db = await getDB();
+  const tx = db.transaction(['workoutSessions', 'bodyMeasurements', 'exercises'], 'readwrite');
+  
+  if (data.workouts) {
+    for (const workout of data.workouts) {
+      await tx.objectStore('workoutSessions').put(workout);
+    }
+  }
+  
+  if (data.measurements) {
+    for (const measurement of data.measurements) {
+      await tx.objectStore('bodyMeasurements').put(measurement);
+    }
+  }
+  
+  // Import custom exercises from userData.customExercises
+  if (data.userData?.customExercises) {
+    for (const ex of data.userData.customExercises) {
+      await tx.objectStore('exercises').put(ex);
+    }
+  }
+  
+  await tx.done;
+}
+
+export async function clearAllData(): Promise<void> {
+  const db = await getDB();
+  const tx = db.transaction(['userData', 'workoutSessions', 'bodyMeasurements', 'exercises'], 'readwrite');
+  await tx.objectStore('userData').clear();
+  await tx.objectStore('workoutSessions').clear();
+  await tx.objectStore('bodyMeasurements').clear();
+  await tx.objectStore('exercises').clear();
+  await tx.done;
+  dbPromise = null;
+}

@@ -1,0 +1,243 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import { useStore } from '@/lib/store';
+import { getWorkoutSession } from '@/lib/storage';
+import { Button, Card, CardTitle } from '@/components/ui';
+import { WorkoutSession } from '@/types';
+
+export default function WorkoutDetailPage() {
+  const params = useParams<{ id: string }>();
+  const router = useRouter();
+  const { userData } = useStore();
+  const [workout, setWorkout] = useState<WorkoutSession | null>(null);
+  const [loading, setLoading] = useState(true);
+  const id = params.id;
+
+  useEffect(() => {
+    const fetchWorkout = async () => {
+      if (!id) {
+        router.push('/dashboard/workout');
+        return;
+      }
+
+      // First check in userData
+      let found = userData.workouts.find(w => w.id === id);
+
+      // If not found, fetch from IndexedDB
+      if (!found) {
+        found = await getWorkoutSession(id);
+      }
+
+      if (found) {
+        setWorkout(found);
+      } else {
+        router.push('/dashboard/workout');
+      }
+      setLoading(false);
+    };
+
+    fetchWorkout();
+  }, [id, router, userData.workouts]);
+
+  if (loading) {
+    return (
+      <div className="max-w-3xl mx-auto space-y-6">
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 bg-slate-200 dark:bg-slate-700 rounded w-3/4"></div>
+          <div className="h-64 bg-slate-200 dark:bg-slate-700 rounded-xl"></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!workout) {
+    return (
+      <div className="max-w-3xl mx-auto text-center py-12">
+        <p className="text-slate-500 dark:text-slate-400">Workout not found</p>
+        <Button onClick={() => router.push('/dashboard/workout')} className="mt-4">
+          Back
+        </Button>
+      </div>
+    );
+  }
+
+  const date = new Date(workout.startedAt);
+  const endedAt = workout.endedAt ? new Date(workout.endedAt) : null;
+  const workoutDay = workout.workoutDayId
+    ? userData.workoutDays.find(d => d.id === workout.workoutDayId)
+    : undefined;
+  const totalVolume = workout.exercises.reduce((sum, ex) =>
+    sum + ex.sets.filter(s => s.completed).reduce((s, set) => s + set.weight * set.reps, 0), 0);
+  const totalSets = workout.exercises.reduce((sum, ex) =>
+    sum + ex.sets.filter(s => s.completed).length, 0);
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
+            Workout Details
+          </h1>
+          <div className="flex flex-wrap items-center gap-4 mt-2 text-sm text-slate-500 dark:text-slate-400">
+            <span>{date.toLocaleDateString('en-US', {
+              weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            })}</span>
+            <span>•</span>
+            <span>{date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</span>
+            {endedAt && (
+              <>
+                <span>•</span>
+                <span>Ended {endedAt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</span>
+              </>
+            )}
+            {workoutDay && (
+              <>
+                <span>•</span>
+                <span className="font-medium text-emerald-600 dark:text-emerald-400">{workoutDay.name.en}</span>
+              </>
+            )}
+          </div>
+        </div>
+        <Button variant="secondary" onClick={() => router.back()}>
+          ← Back
+        </Button>
+      </div>
+
+      {/* Summary Stats */}
+      <div className="grid grid-cols-3 gap-4">
+        <StatCard
+          title="Duration"
+          value={`${workout.duration || 0} min`}
+          icon="⏱️"
+        />
+        <StatCard
+          title="Exercises"
+          value={workout.exercises.length}
+          icon="🏋️"
+        />
+        <StatCard
+          title="Completed Sets"
+          value={totalSets}
+          icon="✅"
+        />
+        <StatCard
+          title="Total Volume"
+          value={`${totalVolume.toLocaleString()} kg`}
+          icon="📊"
+        />
+        <StatCard
+          title="Calories (est.)"
+          value={workout.estimatedCalories || 0}
+          icon="🔥"
+        />
+        <StatCard
+          title="Notes"
+          value={workout.notes ? '✓' : '–'}
+          icon="📝"
+        />
+      </div>
+
+      {/* Workout Notes */}
+      {workout.notes && (
+        <Card variant="outlined" padding="md">
+          <CardTitle className="mb-2">Workout Notes</CardTitle>
+          <p className="text-slate-600 dark:text-slate-400 whitespace-pre-wrap">{workout.notes}</p>
+        </Card>
+      )}
+
+      {/* Exercises */}
+      <div className="space-y-4">
+        {workout.exercises.map((exercise, exerciseIndex) => (
+          <Card variant="outlined" padding="md" key={exercise.id}>
+            <div className="flex items-start justify-between gap-4 mb-4">
+              <div className="flex items-center gap-3 flex-1 min-w-0">
+                <span className="w-8 h-8 flex items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 font-bold text-lg shrink-0">
+                  {exerciseIndex + 1}
+                </span>
+                <div>
+                  <h3 className="font-semibold text-slate-900 dark:text-white">{exercise.name.en}</h3>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                    {exercise.sets.filter(s => s.completed).length}/{exercise.sets.length} sets
+                  </p>
+                </div>
+              </div>
+              <div className="text-right shrink-0">
+                <p className="text-sm text-slate-500 dark:text-slate-400">Volume</p>
+                <p className="font-bold text-emerald-600 dark:text-emerald-400">
+                  {exercise.sets.filter(s => s.completed).reduce((sum, s) => sum + s.weight * s.reps, 0).toLocaleString()}
+                </p>
+              </div>
+            </div>
+
+            {exercise.notes && (
+              <div className="mb-4 p-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+                <p className="text-sm text-slate-600 dark:text-slate-400 whitespace-pre-wrap">{exercise.notes}</p>
+              </div>
+            )}
+
+            {/* Sets Table */}
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                    <th className="pb-2 pr-4 w-12">#Set</th>
+                    <th className="pb-2 pr-4 text-center">Status</th>
+                    <th className="pb-2 pr-4 text-center">Reps</th>
+                    <th className="pb-2 pr-4 text-center">Weight (kg)</th>
+                    <th className="pb-2 pr-4 text-center">RPE</th>
+                    <th className="pb-2 text-center">Volume</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {exercise.sets.map((set, setIndex) => (
+                    <tr key={set.id} className={`border-b border-slate-100 dark:border-slate-800 ${set.completed ? '' : 'opacity-50'}`}>
+                      <td className="py-2 font-medium text-slate-900 dark:text-white">{setIndex + 1}</td>
+                      <td className="py-2 text-center">
+                        {set.completed ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">
+                            ✓ Done
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                            Skipped
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-2 text-center font-mono">{set.reps}</td>
+                      <td className="py-2 text-center font-mono">{set.weight} kg</td>
+                      <td className="py-2 text-center">{set.rpe || '–'}</td>
+                      <td className="py-2 text-center font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                        {set.completed && set.weight > 0 ? (set.weight * set.reps).toLocaleString() : '–'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        ))}
+      </div>
+
+      {workout.exercises.length === 0 && (
+        <Card variant="outlined" padding="lg" className="text-center">
+          <p className="text-slate-500 dark:text-slate-400">
+            This workout has no exercises
+          </p>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+function StatCard({ title, value, icon }: { title: string; value: string | number; icon: string }) {
+  return (
+    <Card variant="outlined" padding="md" className="text-center">
+      <div className="text-2xl mb-1">{icon}</div>
+      <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">{title}</p>
+      <p className="text-xl font-bold text-slate-900 dark:text-white">{value}</p>
+    </Card>
+  );
+}

@@ -1,0 +1,378 @@
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import { UserData, WorkoutSession, BodyMeasurement, Exercise, WorkoutSet, WorkoutExercise, WorkoutDay } from '@/types';
+import { exercises } from '@/lib/exercises';
+import { getUserData, saveUserData, addWorkoutSession, addBodyMeasurement, addCustomExercise, deleteCustomExercise, addWorkoutDay, deleteWorkoutDay } from '@/lib/storage';
+
+interface StoreState {
+  userData: UserData;
+  currentWorkout: WorkoutSession | null;
+  isWorkoutActive: boolean;
+  workoutStartTime: number | null;
+  setTheme: (theme: UserData['theme']) => void;
+  startWorkout: (workoutDayId?: string) => void;
+  endWorkout: () => Promise<WorkoutSession | null>;
+  addExerciseToWorkout: (exerciseId: string) => void;
+  removeExerciseFromWorkout: (exerciseId: string) => void;
+  addSet: (exerciseId: string) => void;
+  updateSet: (exerciseId: string, setId: string, updates: Partial<WorkoutSet>) => void;
+  removeSet: (exerciseId: string, setId: string) => void;
+  reorderExercises: (exerciseIds: string[]) => void;
+  reorderSets: (exerciseId: string, setIds: string[]) => void;
+  setWorkoutNotes: (notes: string) => void;
+  setExerciseNotes: (exerciseId: string, notes: string) => void;
+  addBodyMeasurement: (measurement: BodyMeasurement) => Promise<void>;
+  deleteBodyMeasurement: (id: string) => Promise<void>;
+  addCustomExercise: (exercise: Exercise) => Promise<void>;
+  deleteCustomExercise: (id: string) => Promise<void>;
+  addWorkoutDay: (day: WorkoutDay) => Promise<void>;
+  createWorkoutDay: (name: string) => Promise<WorkoutDay>;
+  deleteWorkoutDay: (id: string) => Promise<void>;
+  refreshData: () => Promise<void>;
+  resetStore: () => void;
+  allExercises: Exercise[];
+}
+
+const generateId = () => `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+
+const calculateWorkoutStats = (workout: WorkoutSession, allExercises: Exercise[], durationMinutes: number) => {
+  let totalVolume = 0;
+  let totalSets = 0;
+
+  for (const exercise of workout.exercises) {
+    for (const set of exercise.sets) {
+      if (set.completed) {
+        totalVolume += set.weight * set.reps;
+        totalSets++;
+      }
+    }
+  }
+
+  // Calories = MET x body weight (kg) x hours, using the hardest exercise performed.
+  const performedMet = workout.exercises.flatMap(exercise =>
+    exercise.sets.some(set => set.completed)
+      ? [allExercises.find(e => e.id === exercise.exerciseId)?.metValue ?? 3]
+      : []
+  );
+  const met = performedMet.length ? Math.max(...performedMet) : 3;
+  const estimatedCalories = Math.round(met * 70 * (durationMinutes / 60));
+
+  return { totalVolume, totalSets, estimatedCalories };
+};
+
+export const useStore = create<StoreState>()(
+  persist(
+    (set, get) => ({
+      userData: {
+        workouts: [],
+        workoutDays: [],
+        customExercises: [],
+        bodyMeasurements: [],
+        language: 'en',
+        theme: 'system',
+      },
+      currentWorkout: null,
+      isWorkoutActive: false,
+      workoutStartTime: null,
+      allExercises: exercises,
+
+      setTheme: (theme) => set((state) => {
+        const newUserData = { ...state.userData, theme };
+        saveUserData(newUserData);
+        return { userData: newUserData };
+      }),
+
+      startWorkout: (workoutDayId) => {
+        const newWorkout: WorkoutSession = {
+          id: generateId(),
+          workoutDayId,
+          startedAt: Date.now(),
+          exercises: [],
+          totalVolume: 0,
+          totalSets: 0,
+          estimatedCalories: 0,
+        };
+        set({ currentWorkout: newWorkout, isWorkoutActive: true, workoutStartTime: Date.now() });
+      },
+
+      endWorkout: async () => {
+        const { currentWorkout, workoutStartTime, allExercises } = get();
+        if (!currentWorkout || !workoutStartTime) return null;
+
+        const endedAt = Date.now();
+        const duration = Math.max(1, Math.round((endedAt - workoutStartTime) / 1000 / 60));
+        const stats = calculateWorkoutStats(currentWorkout, allExercises, duration);
+
+        const completedWorkout: WorkoutSession = {
+          ...currentWorkout,
+          endedAt,
+          duration,
+          ...stats,
+        };
+
+        await addWorkoutSession(completedWorkout);
+        
+        const userData = await getUserData();
+        
+        set({ 
+          currentWorkout: null, 
+          isWorkoutActive: false, 
+          workoutStartTime: null,
+          userData 
+        });
+        
+        return completedWorkout;
+      },
+
+      addExerciseToWorkout: (exerciseId) => set((state) => {
+        if (!state.currentWorkout) return state;
+        
+        const exercise = state.allExercises.find(e => e.id === exerciseId);
+        if (!exercise) return state;
+
+        const newExercise: WorkoutExercise = {
+          id: generateId(),
+          exerciseId: exercise.id,
+          name: exercise.name,
+          sets: [{
+            id: generateId(),
+            exerciseId: exercise.id,
+            reps: 10,
+            weight: 0,
+            completed: false,
+            order: 0,
+          }],
+          order: state.currentWorkout.exercises.length,
+        };
+
+        return {
+          currentWorkout: {
+            ...state.currentWorkout,
+            exercises: [...state.currentWorkout.exercises, newExercise],
+          },
+        };
+      }),
+
+      removeExerciseFromWorkout: (exerciseId) => set((state) => {
+        if (!state.currentWorkout) return state;
+        return {
+          currentWorkout: {
+            ...state.currentWorkout,
+            exercises: state.currentWorkout.exercises
+              .filter(e => e.id !== exerciseId)
+              .map((e, i) => ({ ...e, order: i })),
+          },
+        };
+      }),
+
+      addSet: (exerciseId) => set((state) => {
+        if (!state.currentWorkout) return state;
+        
+        return {
+          currentWorkout: {
+            ...state.currentWorkout,
+            exercises: state.currentWorkout.exercises.map(ex => {
+              if (ex.id !== exerciseId) return ex;
+              const newSet: WorkoutSet = {
+                id: generateId(),
+                exerciseId: ex.exerciseId,
+                reps: 10,
+                weight: 0,
+                completed: false,
+                order: ex.sets.length,
+              };
+              return { ...ex, sets: [...ex.sets, newSet] };
+            }),
+          },
+        };
+      }),
+
+      updateSet: (exerciseId, setId, updates) => set((state) => {
+        if (!state.currentWorkout) return state;
+        
+        return {
+          currentWorkout: {
+            ...state.currentWorkout,
+            exercises: state.currentWorkout.exercises.map(ex => {
+              if (ex.id !== exerciseId) return ex;
+              return {
+                ...ex,
+                sets: ex.sets.map(s => s.id === setId ? { ...s, ...updates } : s),
+              };
+            }),
+          },
+        };
+      }),
+
+      removeSet: (exerciseId, setId) => set((state) => {
+        if (!state.currentWorkout) return state;
+        
+        return {
+          currentWorkout: {
+            ...state.currentWorkout,
+            exercises: state.currentWorkout.exercises.map(ex => {
+              if (ex.id !== exerciseId) return ex;
+              return {
+                ...ex,
+                sets: ex.sets
+                  .filter(s => s.id !== setId)
+                  .map((s, i) => ({ ...s, order: i })),
+              };
+            }),
+          },
+        };
+      }),
+
+      reorderExercises: (exerciseIds) => set((state) => {
+        if (!state.currentWorkout) return state;
+        const exerciseMap = new Map(state.currentWorkout.exercises.map(e => [e.id, e]));
+        return {
+          currentWorkout: {
+            ...state.currentWorkout,
+            exercises: exerciseIds.map((id, i) => ({ ...exerciseMap.get(id)!, order: i })),
+          },
+        };
+      }),
+
+      reorderSets: (exerciseId, setIds) => set((state) => {
+        if (!state.currentWorkout) return state;
+        
+        return {
+          currentWorkout: {
+            ...state.currentWorkout,
+            exercises: state.currentWorkout.exercises.map(ex => {
+              if (ex.id !== exerciseId) return ex;
+              const setMap = new Map(ex.sets.map(s => [s.id, s]));
+              return {
+                ...ex,
+                sets: setIds.map((id, i) => ({ ...setMap.get(id)!, order: i })),
+              };
+            }),
+          },
+        };
+      }),
+
+      setWorkoutNotes: (notes) => set((state) => {
+        if (!state.currentWorkout) return state;
+        return {
+          currentWorkout: { ...state.currentWorkout, notes },
+        };
+      }),
+
+      setExerciseNotes: (exerciseId, notes) => set((state) => {
+        if (!state.currentWorkout) return state;
+        return {
+          currentWorkout: {
+            ...state.currentWorkout,
+            exercises: state.currentWorkout.exercises.map(ex => 
+              ex.id === exerciseId ? { ...ex, notes } : ex
+            ),
+          },
+        };
+      }),
+
+      addBodyMeasurement: async (measurement) => {
+        await addBodyMeasurement(measurement);
+        const userData = await getUserData();
+        set({ userData });
+      },
+
+      deleteBodyMeasurement: async (id) => {
+        const { deleteBodyMeasurement: deleteFromStorage } = await import('@/lib/storage');
+        await deleteFromStorage(id);
+        const userData = await getUserData();
+        set({ userData });
+      },
+
+      addCustomExercise: async (exercise) => {
+        await addCustomExercise(exercise);
+        const userData = await getUserData();
+        set({
+          allExercises: [...exercises, ...userData.customExercises.map(e => ({ ...e, isCustom: true }))],
+          userData,
+        });
+      },
+
+      deleteCustomExercise: async (id) => {
+        await deleteCustomExercise(id);
+        const userData = await getUserData();
+        set({
+          allExercises: [...exercises, ...userData.customExercises.map(e => ({ ...e, isCustom: true }))],
+          userData,
+        });
+      },
+
+      addWorkoutDay: async (day) => {
+        await addWorkoutDay(day);
+        const userData = await getUserData();
+        set({ userData });
+      },
+
+      createWorkoutDay: async (name) => {
+        const day: WorkoutDay = {
+          id: generateId(),
+          name: { th: name, en: name },
+          color: '#10b981',
+        };
+        await get().addWorkoutDay(day);
+        return day;
+      },
+
+      deleteWorkoutDay: async (id) => {
+        await deleteWorkoutDay(id);
+        const userData = await getUserData();
+        set({ userData });
+      },
+
+      refreshData: async () => {
+        const userData = await getUserData();
+        set({
+          userData,
+          allExercises: [...exercises, ...userData.customExercises.map(e => ({ ...e, isCustom: true }))],
+        });
+      },
+
+      resetStore: () => set({
+        userData: { workouts: [], workoutDays: [], customExercises: [], bodyMeasurements: [], language: 'en', theme: 'system' },
+        currentWorkout: null,
+        isWorkoutActive: false,
+        workoutStartTime: null,
+        allExercises: exercises,
+      }),
+    }),
+    {
+      name: 'gymlog-store',
+      storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({
+        userData: state.userData,
+        // Persist the in-progress workout so a refresh doesn't lose the session.
+        currentWorkout: state.currentWorkout,
+        isWorkoutActive: state.isWorkoutActive,
+        workoutStartTime: state.workoutStartTime,
+      }),
+      merge: (persistedState, currentState) => {
+        const persisted = persistedState as Partial<StoreState>;
+        const userData = persisted.userData;
+        const customExercises = userData?.customExercises ?? [];
+        return {
+          ...currentState,
+          ...persisted,
+          allExercises: [...exercises, ...customExercises.map(e => ({ ...e, isCustom: true }))],
+          currentWorkout: persisted.currentWorkout ?? null,
+          isWorkoutActive: persisted.isWorkoutActive ?? false,
+          workoutStartTime: persisted.workoutStartTime ?? null,
+          userData: {
+            ...currentState.userData,
+            ...userData,
+            // UI is English-only; ignore any persisted Thai preference.
+            language: 'en',
+            workouts: userData?.workouts ?? [],
+            workoutDays: userData?.workoutDays ?? [],
+            customExercises,
+            bodyMeasurements: userData?.bodyMeasurements ?? [],
+          },
+        };
+      },
+    }
+  )
+);
