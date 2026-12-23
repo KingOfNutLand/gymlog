@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { UserData, WorkoutSession, BodyMeasurement, Exercise, WorkoutSet, WorkoutExercise, WorkoutDay } from '@/types';
 import { exercises } from '@/lib/exercises';
-import { getUserData, saveUserData, addWorkoutSession, addBodyMeasurement, addCustomExercise, deleteCustomExercise, addWorkoutDay, deleteWorkoutDay } from '@/lib/storage';
+import { getUserData, saveUserData, addWorkoutSession, addBodyMeasurement, addCustomExercise, updateCustomExercise, deleteCustomExercise, addWorkoutDay, deleteWorkoutDay } from '@/lib/storage';
 
 interface StoreState {
   userData: UserData;
@@ -24,6 +24,7 @@ interface StoreState {
   addBodyMeasurement: (measurement: BodyMeasurement) => Promise<void>;
   deleteBodyMeasurement: (id: string) => Promise<void>;
   addCustomExercise: (exercise: Exercise) => Promise<void>;
+  updateCustomExercise: (exercise: Exercise) => Promise<void>;
   deleteCustomExercise: (id: string) => Promise<void>;
   addWorkoutDay: (day: WorkoutDay) => Promise<void>;
   createWorkoutDay: (name: string) => Promise<WorkoutDay>;
@@ -286,6 +287,15 @@ export const useStore = create<StoreState>()(
 
       addCustomExercise: async (exercise) => {
         await addCustomExercise(exercise);
+        const userData = await getUserData();
+        set({
+          allExercises: [...exercises, ...userData.customExercises.map(e => ({ ...e, isCustom: true }))],
+          userData,
+        });
+      },
+
+      updateCustomExercise: async (exercise: Exercise) => {
+        await updateCustomExercise(exercise);
         const userData = await getUserData();
         set({
           allExercises: [...exercises, ...userData.customExercises.map(e => ({ ...e, isCustom: true }))],

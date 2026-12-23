@@ -161,6 +161,17 @@ export async function addCustomExercise(exercise: Exercise): Promise<void> {
   }));
 }
 
+export async function updateCustomExercise(exercise: Exercise): Promise<void> {
+  const db = await getDB();
+  const tx = db.transaction('exercises', 'readwrite');
+  await tx.store.put(exercise);
+  await tx.done;
+  await updateUserData(d => ({
+    ...d,
+    customExercises: [...d.customExercises.filter(e => e.id !== exercise.id), exercise]
+  }));
+}
+
 export async function deleteCustomExercise(id: string): Promise<void> {
   const db = await getDB();
   const tx = db.transaction('exercises', 'readwrite');

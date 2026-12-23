@@ -19,11 +19,12 @@ const equipmentOptions = [
 const unique = (arr: string[]) => [...new Set(arr)];
 
 export default function ExercisesPage() {
-  const { userData, allExercises, addCustomExercise, deleteCustomExercise, refreshData } = useStore();
+  const { userData, allExercises, addCustomExercise, updateCustomExercise, deleteCustomExercise, refreshData } = useStore();
   const [search, setSearch] = useState('');
   const [muscleFilter, setMuscleFilter] = useState('');
   const [equipmentFilter, setEquipmentFilter] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [newExercise, setNewExercise] = useState({
     name: '',
     primaryMuscles: [''],
@@ -87,6 +88,47 @@ export default function ExercisesPage() {
     await refreshData();
   };
 
+  const handleEditCustomExercise = async () => {
+    const name = newExercise.name.trim();
+    const instructions = newExercise.instructions.trim();
+    if (!editingId || !name) return;
+    const ex: Exercise = {
+      id: editingId,
+      name: { th: name, en: name },
+      primaryMuscles: unique(newExercise.primaryMuscles.filter(Boolean)),
+      secondaryMuscles: unique(newExercise.secondaryMuscles.filter(Boolean)),
+      equipment: unique(newExercise.equipment.filter(Boolean)),
+      instructions: { th: instructions, en: instructions },
+      metValue: newExercise.metValue,
+      isCustom: true,
+    };
+    await updateCustomExercise(ex);
+    setShowAddModal(false);
+    setEditingId(null);
+    setNewExercise({
+      name: '',
+      primaryMuscles: [''],
+      secondaryMuscles: [''],
+      equipment: [''],
+      instructions: '',
+      metValue: 3,
+    });
+    await refreshData();
+  };
+
+  const openEdit = (ex: Exercise) => {
+    setEditingId(ex.id);
+    setNewExercise({
+      name: ex.name.en,
+      primaryMuscles: [...ex.primaryMuscles, ''],
+      secondaryMuscles: [...ex.secondaryMuscles, ''],
+      equipment: [...ex.equipment, ''],
+      instructions: ex.instructions.en,
+      metValue: ex.metValue,
+    });
+    setShowAddModal(true);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -98,7 +140,7 @@ export default function ExercisesPage() {
             Found {filteredExercises.length} exercises out of {allExercises.length} total
           </p>
         </div>
-        <Button onClick={() => setShowAddModal(true)}>
+        <Button onClick={() => { setEditingId(null); setNewExercise({ name: '', primaryMuscles: [''], secondaryMuscles: [''], equipment: [''], instructions: '', metValue: 3 }); setShowAddModal(true); }}>
           + Create Exercise
         </Button>
       </div>
@@ -159,7 +201,7 @@ export default function ExercisesPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => setShowAddModal(false)}>
           <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4">
-              Create New Exercise
+              {editingId ? 'Edit Exercise' : 'Create New Exercise'}
             </h2>
             <div className="space-y-4">
               <div>
@@ -222,8 +264,8 @@ export default function ExercisesPage() {
               <Button variant="ghost" size="sm" onClick={() => setShowAddModal(false)}>
                 Cancel
               </Button>
-              <Button size="sm" onClick={handleAddCustomExercise} disabled={!newExercise.name.trim()}>
-                Save Exercise
+              <Button size="sm" onClick={editingId ? handleEditCustomExercise : handleAddCustomExercise} disabled={!newExercise.name.trim()}>
+                {editingId ? 'Save Changes' : 'Save Exercise'}
               </Button>
             </div>
           </div>
@@ -245,6 +287,16 @@ export default function ExercisesPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-slate-400 dark:text-slate-500">MET {ex.metValue}</span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => openEdit(ex)}
+                    className="text-slate-400 hover:text-emerald-500"
+                    aria-label={`Edit ${ex.name.en}`}
+                    title="Edit exercise"
+                  >
+                    ✏️
+                  </Button>
                   <Button
                     variant="ghost"
                     size="sm"

@@ -481,6 +481,975 @@ export const exercises: Exercise[] = [
     },
     metValue: 3.0
   },
+
+  // === ADDITIONAL EXERCISES ===
+
+  // Chest
+  {
+    id: 'incline_barbell_press',
+    name: { th: 'อินไคลน์ บาร์เบล เพรส', en: 'Incline Barbell Press' },
+    primaryMuscles: ['Upper Chest'],
+    secondaryMuscles: ['Front Delts', 'Triceps'],
+    equipment: ['Barbell', 'Incline Bench'],
+    instructions: {
+      th: 'นอนเตียงเอียง 30-45 องศา จับบาร์กว้างบ่า ดันขึ้น แล้วลงช้า',
+      en: 'Lie on 30-45 deg incline bench, grip bar shoulder-width, press up, lower controlled'
+    },
+    metValue: 5.0
+  },
+  {
+    id: 'decline_dumbbell_press',
+    name: { th: 'ดิคลายน์ ดัมเบลล์ เพรส', en: 'Decline Dumbbell Press' },
+    primaryMuscles: ['Lower Chest'],
+    secondaryMuscles: ['Triceps', 'Front Delts'],
+    equipment: ['Dumbbells', 'Decline Bench'],
+    instructions: {
+      th: 'นอนเตียงเอียงลง ถือดัมเบลล์ ดันจากหน้าอกล่าง ขึ้น แล้วลงช้า',
+      en: 'Lie on decline bench, press dumbbells from lower chest up, lower controlled'
+    },
+    metValue: 5.0
+  },
+  {
+    id: 'machine_fly',
+    name: { th: 'แมชชีน ฟลาย', en: 'Machine Fly (Pec Deck)' },
+    primaryMuscles: ['Chest'],
+    secondaryMuscles: ['Front Delts'],
+    equipment: ['Pec Deck Machine'],
+    instructions: {
+      th: 'นั่งจับแฮนด์ดิล มือตรงหน้า รวมมือหน้าอก แล้วค่อยปล่อย',
+      en: 'Sit, arms forward, bring handles together at chest, control return'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'svend_press',
+    name: { th: 'สเวนด์ เพรส', en: 'Svend Press' },
+    primaryMuscles: ['Chest'],
+    secondaryMuscles: ['Front Delts', 'Triceps'],
+    equipment: ['Weight Plate'],
+    instructions: {
+      th: 'ยืนบีบแผ่นน้ำหนักระหว่างมือ ดันตรงหน้า แล้วดึงกลับหน้าอก',
+      en: 'Stand, squeeze plate between palms, press forward, pull back to chest'
+    },
+    metValue: 3.5
+  },
+
+  // Back
+  {
+    id: 'single_arm_dumbbell_row',
+    name: { th: 'ซิงเกิลอาร์ม ดัมเบลล์ โรว', en: 'Single-Arm Dumbbell Row' },
+    primaryMuscles: ['Lats'],
+    secondaryMuscles: ['Rhomboids', 'Rear Delts', 'Biceps'],
+    equipment: ['Dumbbell', 'Bench'],
+    instructions: {
+      th: 'หนึ่งขาลงบนเตียง อีกขายืน ดึงดัมเบลล์ขึ้นสู่สะโพก ควบคุมลง',
+      en: 'One knee on bench, pull dumbbell to hip, squeeze lat, lower controlled'
+    },
+    metValue: 4.5
+  },
+  {
+    id: 'chest_supported_row',
+    name: { th: 'เชสต์ ซัพพอร์ตเดด โรว', en: 'Chest-Supported Row' },
+    primaryMuscles: ['Lats', 'Rhomboids'],
+    secondaryMuscles: ['Rear Delts', 'Biceps'],
+    equipment: ['Chest-Supported Row Machine', 'Incline Bench', 'Dumbbells'],
+    instructions: {
+      th: 'นอนหน้าบนเตียงเอียง ถือดัมเบลล์ ดึงขึ้น คว่ำบาคูหลัง แล้วลงช้า',
+      en: 'Lie chest on incline bench, pull dumbbells to hips, squeeze shoulder blades'
+    },
+    metValue: 4.5
+  },
+  {
+    id: 'pull_over',
+    name: { th: 'พูลออเวอร์', en: 'Pull-Over (Barbell/Dumbbell)' },
+    primaryMuscles: ['Lats', 'Chest'],
+    secondaryMuscles: ['Triceps', 'Serratus Anterior'],
+    equipment: ['Barbell', 'Dumbbell', 'Bench'],
+    instructions: {
+      th: 'นอนข้ามเตียง ถือน้ำหนักสองมือ แกว่งลงหลังหัว แล้วยกขึ้นมาหน้าอก',
+      en: 'Lie across bench, hold weight overhead, arc back behind head, pull to chest'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'straight_arm_pulldown',
+    name: { th: 'สเตรทอาร์ม พูลดาวน์', en: 'Straight-Arm Pulldown' },
+    primaryMuscles: ['Lats'],
+    secondaryMuscles: ['Triceps', 'Rear Delts'],
+    equipment: ['Cable Machine', 'Straight Bar'],
+    instructions: {
+      th: 'ยืนจับบาร์ตรงหน้า แขนตรง ดึงลงสู่สะโพก ควบคุมขึ้น',
+      en: 'Stand, arms straight, pull bar down to hips, control return'
+    },
+    metValue: 4.0
+  },
+  {
+    id: 'inverted_row',
+    name: { th: 'อินเวอร์เต็ด โรว', en: 'Inverted Row' },
+    primaryMuscles: ['Lats', 'Rhomboids'],
+    secondaryMuscles: ['Rear Delts', 'Biceps', 'Core'],
+    equipment: ['Barbell', 'Smith Machine', 'TRX'],
+    instructions: {
+      th: 'นอนใต้บาร์ จับกว้างบ่า ดึงอกขึ้นชนบาร์ แล้วลงช้า',
+      en: 'Lie under bar, grip wide, pull chest to bar, lower controlled'
+    },
+    metValue: 5.0
+  },
+
+  // Shoulders
+  {
+    id: 'arnold_press',
+    name: { th: 'อาร์นอลด์ เพรส', en: 'Arnold Press' },
+    primaryMuscles: ['Shoulders'],
+    secondaryMuscles: ['Triceps', 'Front Delts'],
+    equipment: ['Dumbbells'],
+    instructions: {
+      th: 'นั่งถือดัมเบลล์หน้าอก มือหงายเข้ากัน ดันขึ้นพร้อมบิดมือหงายออกไป',
+      en: 'Sit, dumbbells at chest palms facing, press up rotating palms forward'
+    },
+    metValue: 4.0
+  },
+  {
+    id: 'upright_row',
+    name: { th: 'อัปไรท์ โรว', en: 'Upright Row' },
+    primaryMuscles: ['Side Delts', 'Traps'],
+    secondaryMuscles: ['Front Delts', 'Biceps'],
+    equipment: ['Barbell', 'Dumbbells', 'Cable Machine', 'EZ Bar'],
+    instructions: {
+      th: 'ยืนจับบาร์กว้างสะโพก ดึงขึ้นจนถึงคอ ขอสูงกว่ามือ แล้วลงช้า',
+      en: 'Stand, narrow grip, pull bar to chin with elbows higher than hands, lower slowly'
+    },
+    metValue: 4.0
+  },
+  {
+    id: 'rear_delt_fly',
+    name: { th: 'รีเดล ฟลาย', en: 'Rear Delt Fly' },
+    primaryMuscles: ['Rear Delts'],
+    secondaryMuscles: ['Traps', 'Rhomboids'],
+    equipment: ['Dumbbells', 'Cable Machine', 'Pec Deck (reverse)'],
+    instructions: {
+      th: 'คางตัวไปหน้า ถือดัมเบลล์ แกว่งมือหลัง คว่ำบาคูหลัง แล้วลงช้า',
+      en: 'Hinge forward, arms slightly bent, fly arms back squeezing rear delts'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'cable_lateral_raise',
+    name: { th: 'เคเบิล แลทอรัล เรส', en: 'Cable Lateral Raise' },
+    primaryMuscles: ['Side Delts'],
+    secondaryMuscles: ['Front Delts'],
+    equipment: ['Cable Machine', 'Single Handle'],
+    instructions: {
+      th: 'ยืนข้างเคเบิล จับแฮนด์ดิลข้ามตัว ยกข้างจนขนานพื้น แล้วลงช้า',
+      en: 'Stand sideways to cable, pull handle across body up to side, lower controlled'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'front_raise',
+    name: { th: 'ฟรอนท์ เรส', en: 'Front Raise' },
+    primaryMuscles: ['Front Delts'],
+    secondaryMuscles: ['Side Delts'],
+    equipment: ['Dumbbells', 'Barbell', 'Cable Machine', 'Weight Plate'],
+    instructions: {
+      th: 'ยืนถือน้ำหนักหน้าสะโพก ยกตรงหน้าจนขนานพื้น แล้วลงช้า',
+      en: 'Stand, raise weight forward to shoulder height, lower controlled'
+    },
+    metValue: 3.0
+  },
+
+  // Arms
+  {
+    id: 'concentration_curl',
+    name: { th: 'คอนเซนทริชั่น คิร์ล', en: 'Concentration Curl' },
+    primaryMuscles: ['Biceps'],
+    secondaryMuscles: ['Forearms'],
+    equipment: ['Dumbbell'],
+    instructions: {
+      th: 'นั่งข้อศอกจับสะโพกใน โค้งดัมเบลล์ขึ้นคว่ำไบเซ็ป แล้วลงช้า',
+      en: 'Sit, elbow against inner thigh, curl dumbbell up squeezing bicep, lower slow'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'spider_curl',
+    name: { th: 'สไปเดอร์ คิร์ล', en: 'Spider Curl' },
+    primaryMuscles: ['Biceps'],
+    secondaryMuscles: ['Forearms'],
+    equipment: ['Dumbbells', 'EZ Bar', 'Incline Bench'],
+    instructions: {
+      th: 'นอนหน้าบนเตียงเอียง แขนแขวน โค้งน้ำหนักขึ้น แล้วลงช้า',
+      en: 'Lie chest on incline bench, arms hanging, curl weight up, lower controlled'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'zottman_curl',
+    name: { th: 'ซอตต์มาน คิร์ล', en: 'Zottman Curl' },
+    primaryMuscles: ['Biceps', 'Brachialis', 'Forearms'],
+    secondaryMuscles: [],
+    equipment: ['Dumbbells'],
+    instructions: {
+      th: 'โค้งขึ้นมือหงายหน้า บนสุดบิดมือหงายหลัง ลงช้ามือหงายหลัง',
+      en: 'Curl up palms up, rotate palms down at top, lower palms down, rotate back'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'cable_bicep_curl',
+    name: { th: 'เคเบิล ไบเซ็ป คิร์ล', en: 'Cable Bicep Curl' },
+    primaryMuscles: ['Biceps'],
+    secondaryMuscles: ['Forearms'],
+    equipment: ['Cable Machine', 'Straight Bar', 'Rope', 'EZ Bar'],
+    instructions: {
+      th: 'ยืนจับแฮนด์ดิลเคเบิล โค้งขึ้น คว่ำไบเซ็ป แล้วควบคุมลง',
+      en: 'Stand facing cable, curl handle up, squeeze bicep, control down'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'overhead_tricep_extension',
+    name: { th: 'โอเวอร์เฮด ไทเซ็ป เอ็กซ์เตนชั่น', en: 'Overhead Tricep Extension' },
+    primaryMuscles: ['Triceps'],
+    secondaryMuscles: [],
+    equipment: ['Dumbbell', 'EZ Bar', 'Cable Machine'],
+    instructions: {
+      th: 'ถือน้ำหนักเหนือหัว บิดข้อมือลงหลังหัว แล้วดันขึ้นจนแขนตรง',
+      en: 'Hold weight overhead, lower behind head, extend arms up'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'close_grip_bench_press',
+    name: { th: 'โคลสกริป เบนช์เพรส', en: 'Close-Grip Bench Press' },
+    primaryMuscles: ['Triceps'],
+    secondaryMuscles: ['Chest', 'Front Delts'],
+    equipment: ['Barbell', 'Bench'],
+    instructions: {
+      th: 'นอนจับบาร์กว้างไหล่ ดันขึ้นจากหน้าอก เน้นไทเซ็ป',
+      en: 'Lie on bench, shoulder-width grip, press emphasizing triceps'
+    },
+    metValue: 5.0
+  },
+  {
+    id: 'diamond_push_up',
+    name: { th: 'ไดมอนด์ พุชอัพ', en: 'Diamond Push-up' },
+    primaryMuscles: ['Triceps'],
+    secondaryMuscles: ['Chest', 'Front Delts'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'ท่าปั๊ม มือจับกันรูปไดมอนด์ ใต้หน้าอก ลง-ขึ้น เน้นไทเซ็ป',
+      en: 'Hands close forming diamond under chest, lower and press focusing triceps'
+    },
+    metValue: 5.0
+  },
+  {
+    id: 'bench_dip',
+    name: { th: 'เบนช์ ดิป', en: 'Bench Dip' },
+    primaryMuscles: ['Triceps'],
+    secondaryMuscles: ['Front Delts', 'Lower Chest'],
+    equipment: ['Bench', 'Bodyweight'],
+    instructions: {
+      th: 'นั่งขอบเตียง มือจับขอบ ลงจนข้อมือ 90 องศา แล้วดันขึ้น',
+      en: 'Hands on bench edge behind, lower until elbows 90 deg, press up'
+    },
+    metValue: 4.0
+  },
+
+  // Legs
+  {
+    id: 'romanian_deadlift_dumbbell',
+    name: { th: 'โรมาเนียน เดดลิฟท์ ดัมเบลล์', en: 'Dumbbell Romanian Deadlift' },
+    primaryMuscles: ['Hamstrings', 'Glutes'],
+    secondaryMuscles: ['Lower Back', 'Forearms'],
+    equipment: ['Dumbbells'],
+    instructions: {
+      th: 'ยืนถือดัมเบลล์ หลังตรง คางตัวไปหน้าจนรู้สึกทาย 뒤 แล้วยืนขึ้น',
+      en: 'Hold dumbbells, flat back, hinge hips back until hamstring stretch, stand up'
+    },
+    metValue: 5.5
+  },
+  {
+    id: 'single_leg_rdl',
+    name: { th: 'ซิงเกิลเล็ก อาร์ดีแอล', en: 'Single-Leg RDL' },
+    primaryMuscles: ['Hamstrings', 'Glutes'],
+    secondaryMuscles: ['Core', 'Lower Back'],
+    equipment: ['Dumbbell', 'Kettlebell', 'Bodyweight'],
+    instructions: {
+      th: 'ยืนขาข้างเดียว ถือน้ำหนักมือตรงข้าม คางตัวไปหน้า ขาอีกข้างยกหลัง',
+      en: 'Stand on one leg, hold weight opposite hand, hinge forward, back leg rises'
+    },
+    metValue: 6.0
+  },
+  {
+    id: 'glute_bridge',
+    name: { th: 'กลูต บริดจ์', en: 'Glute Bridge' },
+    primaryMuscles: ['Glutes'],
+    secondaryMuscles: ['Hamstrings', 'Core'],
+    equipment: ['Bodyweight', 'Barbell', 'Dumbbell', 'Resistance Band'],
+    instructions: {
+      th: 'นอนหลัง เข่าพับ วางน้ำหนักบนสะโพก ดันสะโพกขึ้นจนตรง คว่ำกลูต',
+      en: 'Lie on back, knees bent, drive hips up squeezing glutes, lower controlled'
+    },
+    metValue: 4.0
+  },
+  {
+    id: 'cable_kickback',
+    name: { th: 'เคเบิล คิกแบ็ก', en: 'Cable Kickback' },
+    primaryMuscles: ['Glutes'],
+    secondaryMuscles: ['Hamstrings'],
+    equipment: ['Cable Machine', 'Ankle Strap'],
+    instructions: {
+      th: 'ต่อสายข้อเท้า ยืนหน้าเคเบิล เตะข้างล่างหลัง คว่ำกลูต แล้วควบคุมกลับ',
+      en: 'Ankle strap on, face machine, kick leg back squeezing glute, control return'
+    },
+    metValue: 4.0
+  },
+  {
+    id: 'sumo_squat',
+    name: { th: 'ซูโมะ สควอท', en: 'Sumo Squat' },
+    primaryMuscles: ['Glutes', 'Quadriceps', 'Inner Thighs'],
+    secondaryMuscles: ['Hamstrings', 'Calves', 'Core'],
+    equipment: ['Dumbbell', 'Kettlebell', 'Barbell', 'Bodyweight'],
+    instructions: {
+      th: 'ยืนกว้างกว่าบ่า เท้าหงายออก ถือน้ำหนักระหว่างขา สควอทลง แล้วขึ้น',
+      en: 'Wide stance toes out, hold weight between legs, squat down, drive up'
+    },
+    metValue: 6.0
+  },
+  {
+    id: 'goblet_squat',
+    name: { th: 'ก็อบเล็ท สควอท', en: 'Goblet Squat' },
+    primaryMuscles: ['Quadriceps', 'Glutes'],
+    secondaryMuscles: ['Hamstrings', 'Calves', 'Core'],
+    equipment: ['Dumbbell', 'Kettlebell'],
+    instructions: {
+      th: 'จับดัมเบลล์/เคทเทิลหน้าอก สควอทลงจนขนานพื้น แล้วดันขึ้น',
+      en: 'Hold weight at chest, squat until thighs parallel, drive up'
+    },
+    metValue: 5.5
+  },
+  {
+    id: 'step_up',
+    name: { th: 'สเต็ปอัพ', en: 'Step-Up' },
+    primaryMuscles: ['Quadriceps', 'Glutes'],
+    secondaryMuscles: ['Hamstrings', 'Calves'],
+    equipment: ['Bench', 'Box', 'Dumbbells'],
+    instructions: {
+      th: 'ยืนหน้าเตียง/กล่อง ก้าวขาขึ้นเต็มขา ดันตัวขึ้น แล้วลงช้า',
+      en: 'Stand facing box, step up driving through heel, step down controlled'
+    },
+    metValue: 5.0
+  },
+  {
+    id: 'reverse_lunge',
+    name: { th: 'ริเวิร์ส ลันจ์', en: 'Reverse Lunge' },
+    primaryMuscles: ['Quadriceps', 'Glutes'],
+    secondaryMuscles: ['Hamstrings', 'Calves', 'Core'],
+    equipment: ['Dumbbells', 'Bodyweight'],
+    instructions: {
+      th: 'ยืน ก้าวถอยหลัง พับเข่าทั้งสอง 90 องศา แล้วดันขึ้น',
+      en: 'Step back, drop both knees to 90 deg, drive through front heel to stand'
+    },
+    metValue: 5.0
+  },
+  {
+    id: 'side_lunge',
+    name: { th: 'ไซด์ ลันจ์', en: 'Side Lunge' },
+    primaryMuscles: ['Quadriceps', 'Glutes', 'Inner Thighs'],
+    secondaryMuscles: ['Hamstrings', 'Calves'],
+    equipment: ['Dumbbells', 'Bodyweight', 'Kettlebell'],
+    instructions: {
+      th: 'ยืน ก้าวข้างกว้าง พับเข่าข้างนั้น อีกขายืดตรง แล้วดันกลับ',
+      en: 'Wide step sideways, bend knee hip back, other leg straight, drive back'
+    },
+    metValue: 4.5
+  },
+  {
+    id: 'leg_press_single_leg',
+    name: { th: 'เลกเพรส ขาเดียว', en: 'Single-Leg Leg Press' },
+    primaryMuscles: ['Quadriceps', 'Glutes'],
+    secondaryMuscles: ['Hamstrings', 'Calves'],
+    equipment: ['Leg Press Machine'],
+    instructions: {
+      th: 'นั่ง ใช้ขาเดียว บีบน้ำหนักขึ้น แล้วควบคุมลงจนเข่า 90 องศา',
+      en: 'Sit, one foot on platform, press up, lower until 90 deg knee'
+    },
+    metValue: 4.5
+  },
+  {
+    id: 'seated_calf_raise',
+    name: { th: 'ซีทเดด คาล์ฟ เรส', en: 'Seated Calf Raise' },
+    primaryMuscles: ['Calves'],
+    secondaryMuscles: [],
+    equipment: ['Seated Calf Raise Machine', 'Dumbbell on Knees'],
+    instructions: {
+      th: 'นั่งเข่าพับ 90 องศา วางน้ำหนักบนขา ยกปิดหน้าขึ้นสุด แล้วลงต่ำกว่าระดับ',
+      en: 'Sit knees 90 deg, weight on thighs, rise onto toes, lower below level'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'standing_calf_raise_single_leg',
+    name: { th: 'สแตนดิ้ง คาล์ฟ เรส ขาเดียว', en: 'Single-Leg Standing Calf Raise' },
+    primaryMuscles: ['Calves'],
+    secondaryMuscles: [],
+    equipment: ['Bodyweight', 'Dumbbell', 'Calf Raise Machine'],
+    instructions: {
+      th: 'ยืนขาเดียวปลายเท้าบนขอบ ยกปิดหน้าขึ้นสุด แล้วลงช้าต่ำกว่าระดับ',
+      en: 'Stand on one foot on edge, rise onto toes fully, lower slowly below level'
+    },
+    metValue: 3.0
+  },
+
+  // Core
+  {
+    id: 'side_plank',
+    name: { th: 'ไซด์ แพลนก์', en: 'Side Plank' },
+    primaryMuscles: ['Obliques', 'Core'],
+    secondaryMuscles: ['Shoulders', 'Glutes'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'นอนซ้าง ตักตัวด้วยข้อมือ ขาเรียงกัน ทรงตัวให้ร่างกายตรง',
+      en: 'Lie on side, forearm down, feet stacked, hold body in straight line'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'bird_dog',
+    name: { th: 'เบิร์ด ด็อก', en: 'Bird Dog' },
+    primaryMuscles: ['Core', 'Lower Back', 'Glutes'],
+    secondaryMuscles: ['Shoulders'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'ท่าคนหมา ยกมือข้างหนึ่ง ขาข้างตรงข้าม ขนานพื้น สลับข้าง',
+      en: 'On all fours, extend opposite arm and leg parallel to floor, alternate'
+    },
+    metValue: 2.5
+  },
+  {
+    id: 'dead_bug',
+    name: { th: 'เดด บั๊ก', en: 'Dead Bug' },
+    primaryMuscles: ['Core', 'Abs'],
+    secondaryMuscles: ['Hip Flexors'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'นอนหลัง มือ-ขาเอียง 90 องศา ลดมือข้างหนึ่ง-ขาข้างตรงข้าม สลับ',
+      en: 'Lie on back, arms up legs 90 deg, lower opposite arm and leg, alternate'
+    },
+    metValue: 2.5
+  },
+  {
+    id: 'cable_crunch',
+    name: { th: 'เคเบิล ครันช์', en: 'Cable Crunch' },
+    primaryMuscles: ['Abs'],
+    secondaryMuscles: ['Obliques'],
+    equipment: ['Cable Machine', 'Rope Attachment'],
+    instructions: {
+      th: 'กอดเชือกเคเบิลหลังคอ นั่งคว่ำตัวโค้งลง คว่ำอัพส์ แล้วขึ้นช้า',
+      en: 'Kneel, rope behind head, crunch down squeezing abs, return controlled'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'ab_wheel_rollout',
+    name: { th: 'อับ วีล โรลเอาต์', en: 'Ab Wheel Rollout' },
+    primaryMuscles: ['Abs', 'Core'],
+    secondaryMuscles: ['Shoulders', 'Lats'],
+    equipment: ['Ab Wheel', 'Barbell'],
+    instructions: {
+      th: 'กอดล้อ/บาร์ เดินมือไปหน้าจนตัวเกือบแบน แล้วดึงกลับ',
+      en: 'Kneel, roll wheel forward until body nearly flat, pull back using abs'
+    },
+    metValue: 4.0
+  },
+  {
+    id: 'toes_to_bar',
+    name: { th: 'ทอส 투 บาร์', en: 'Toes to Bar' },
+    primaryMuscles: ['Abs', 'Hip Flexors'],
+    secondaryMuscles: ['Forearms', 'Lats'],
+    equipment: ['Pull-up Bar'],
+    instructions: {
+      th: 'แขวนจับบาร์ ยกเท้าชนบาร์ แล้วควบคุมลง อย่าโค้งตัว',
+      en: 'Hang from bar, raise toes to touch bar, control down, no swinging'
+    },
+    metValue: 5.0
+  },
+  {
+    id: 'v_up',
+    name: { th: 'วี-อัพ', en: 'V-Up' },
+    primaryMuscles: ['Abs', 'Hip Flexors'],
+    secondaryMuscles: ['Obliques'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'นอนหลัง มือเหนือหัว ยกมือ-เท้าพร้อมกันจนชนกัน รูป V แล้วลงช้า',
+      en: 'Lie back, arms overhead, raise legs and torso simultaneously to touch, lower slow'
+    },
+    metValue: 3.5
+  },
+
+  // Full Body / Conditioning
+  {
+    id: 'burpee',
+    name: { th: 'เบอร์พี', en: 'Burpee' },
+    primaryMuscles: ['Full Body'],
+    secondaryMuscles: ['Chest', 'Shoulders', 'Quadriceps', 'Core'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'ยืน -> ก้มจับพื้น -> ข้ามขายังหลังท่าปั๊ม -> กระโดดขึ้นยืน',
+      en: 'Stand -> squat hands down -> jump back to pushup -> jump up to stand'
+    },
+    metValue: 8.0
+  },
+  {
+    id: 'kettlebell_swing',
+    name: { th: 'เคทเทิลเบลล์ สวิง', en: 'Kettlebell Swing' },
+    primaryMuscles: ['Glutes', 'Hamstrings', 'Core'],
+    secondaryMuscles: ['Shoulders', 'Lower Back', 'Forearms'],
+    equipment: ['Kettlebell'],
+    instructions: {
+      th: 'จับเคทเทิลระหว่างขา คางตัวสวิงขึ้นระดับอก ดันสะโพก แล้วปล่อยลง',
+      en: 'Hinge hips, swing KB between legs, drive hips to swing to chest height'
+    },
+    metValue: 7.0
+  },
+  {
+    id: 'turkish_get_up',
+    name: { th: 'เตอร์กิช เก็ตอัพ', en: 'Turkish Get-Up' },
+    primaryMuscles: ['Shoulders', 'Core', 'Glutes'],
+    secondaryMuscles: ['Hip Flexors', 'Triceps'],
+    equipment: ['Kettlebell', 'Dumbbell'],
+    instructions: {
+      th: 'นอนถือเคทเทิลเหนือหัว ขึ้นนั่ง -> ยืน -> นอนกลับ ตลอดคราวแขนตรง',
+      en: 'Lie holding KB overhead, stand up keeping arm locked, reverse to lie down'
+    },
+    metValue: 5.5
+  },
+  {
+    id: 'farmer_walk',
+    name: { th: 'ฟาร์เมอร์ วอล์ก', en: 'Farmer Walk' },
+    primaryMuscles: ['Forearms', 'Traps', 'Core', 'Glutes'],
+    secondaryMuscles: ['Shoulders', 'Legs'],
+    equipment: ['Dumbbells', 'Kettlebells', 'Farmer Walk Handles'],
+    instructions: {
+      th: 'ถือน้ำหนักหนักทั้งสองมือ เดินตรงไป ขั้นมั่น คว่ำโครงอก ไปให้ได้ไกลสุด',
+      en: 'Hold heavy weights at sides, walk tall with shoulders back, go for distance'
+    },
+    metValue: 4.5
+  },
+  {
+    id: 'clean_and_press',
+    name: { th: 'คลีน แอนด์ เพรส', en: 'Clean and Press' },
+    primaryMuscles: ['Full Body'],
+    secondaryMuscles: ['Shoulders', 'Legs', 'Core', 'Back'],
+    equipment: ['Barbell', 'Dumbbells', 'Kettlebells'],
+    instructions: {
+      th: 'จากพื้น ดึงน้ำหนักขึ้นระดับคอ (clean) แล้วดันขึ้นเหนือหัว (press)',
+      en: 'From floor, explosively pull to shoulders, then press overhead'
+    },
+    metValue: 7.0
+  },
+  {
+    id: 'thruster',
+    name: { th: 'ธรัสเตอร์', en: 'Thruster' },
+    primaryMuscles: ['Full Body'],
+    secondaryMuscles: ['Quadriceps', 'Glutes', 'Shoulders', 'Triceps'],
+    equipment: ['Barbell', 'Dumbbells', 'Kettlebells'],
+    instructions: {
+      th: 'ถือน้ำหนักระดับคอ สควอทลง แล้วดันขึ้นเหนือหัวทีเดียว',
+      en: 'Hold weight at shoulders, front squat, drive up pressing overhead in one motion'
+    },
+    metValue: 8.0
+  },
+  {
+    id: 'man_maker',
+    name: { th: 'แมน เมเกอร์', en: 'Man Maker' },
+    primaryMuscles: ['Full Body'],
+    secondaryMuscles: ['Chest', 'Back', 'Shoulders', 'Legs', 'Core'],
+    equipment: ['Dumbbells'],
+    instructions: {
+      th: 'พุชอัพถือดัมเบลล์ -> โรวสลับข้าง -> แคลน -> ฟรอนท์ สควอท -> โอเวอร์เฮด เพรส',
+      en: 'Pushup on DBs -> alt rows -> clean -> front squat -> overhead press'
+    },
+    metValue: 9.0
+  },
+
+  // === SBL (Science Based Lifter) EXERCISES ===
+
+  // Chest
+  {
+    id: 'incline_cable_press',
+    name: { th: 'อินไคลน์ เคเบิล เพรส', en: 'Incline Cable Press' },
+    primaryMuscles: ['Upper Chest'],
+    secondaryMuscles: ['Front Delts', 'Triceps'],
+    equipment: ['Cable Machine', 'Incline Bench'],
+    instructions: {
+      th: 'นั่งเตียงเอียงระหว่างเคเบิล ดันมือรวมกันบนหน้าอก ควบคุมกลับ',
+      en: 'Sit incline bench between cables, press handles together at upper chest, control back'
+    },
+    metValue: 4.5
+  },
+  {
+    id: 'dips_weighted',
+    name: { th: 'ดิป ถ่วงน้ำหนัก', en: 'Weighted Dips' },
+    primaryMuscles: ['Lower Chest', 'Triceps'],
+    secondaryMuscles: ['Front Delts'],
+    equipment: ['Dip Bars', 'Weight Belt', 'Dumbbell'],
+    instructions: {
+      th: 'สวมเข็มขัดถ่วงน้ำหนัก จับบาร์สองข้าง ลงจนข้อมือ 90 องศา แล้วดันขึ้น',
+      en: 'Wear dip belt, grip bars, lower until elbows 90 deg, press up'
+    },
+    metValue: 6.0
+  },
+
+  // Back
+  {
+    id: 'machine_row',
+    name: { th: 'แมชชีน โรว (Seated Row)', en: 'Machine Row' },
+    primaryMuscles: ['Lats', 'Rhomboids'],
+    secondaryMuscles: ['Rear Delts', 'Biceps'],
+    equipment: ['Machine Row'],
+    instructions: {
+      th: 'นั่งจับแฮนด์ดิล ดึงสู่ท้อง คว่ำบาคูหลัง แล้วควบคุมกลับ',
+      en: 'Sit, pull handle to abdomen, squeeze shoulder blades, control return'
+    },
+    metValue: 4.0
+  },
+  {
+    id: 'good_morning',
+    name: { th: 'กูด มอร์นิง', en: 'Good Morning' },
+    primaryMuscles: ['Lower Back', 'Hamstrings'],
+    secondaryMuscles: ['Glutes'],
+    equipment: ['Barbell'],
+    instructions: {
+      th: 'วางบาร์บนไหล่ คางตัวไปหน้า หลังตรง จนรู้สึกทาย 뒤 แล้วยืนขึ้น',
+      en: 'Bar on upper back, hinge hips flat back until hamstring stretch, stand up'
+    },
+    metValue: 5.0
+  },
+  {
+    id: 'smith_squat',
+    name: { th: 'สควอทสมิธ', en: 'Smith Machine Squat' },
+    primaryMuscles: ['Quadriceps', 'Glutes'],
+    secondaryMuscles: ['Hamstrings', 'Calves'],
+    equipment: ['Smith Machine'],
+    instructions: {
+      th: 'ยืนใต้บาร์สมิธ คางตัวสควอทลงจนขนานพื้น แล้วดันขึ้น',
+      en: 'Stand under Smith bar, squat to parallel, drive up'
+    },
+    metValue: 6.0
+  },
+
+  // Shoulders
+  {
+    id: 'shrugs',
+    name: { th: 'ชรักส์ (ยกไหล่)', en: 'Barbell Shrugs' },
+    primaryMuscles: ['Traps'],
+    secondaryMuscles: [],
+    equipment: ['Barbell', 'Dumbbells'],
+    instructions: {
+      th: 'ยืนถือน้ำหนัก ยกไหล่ขึ้นหู ค้างไว้ แล้วค่อยปล่อย',
+      en: 'Stand holding weight, shrug shoulders up to ears, hold, lower controlled'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'face_pull_rope',
+    name: { th: 'เฟซ พูล เชือก', en: 'Face Pull (Rope)' },
+    primaryMuscles: ['Rear Delts', 'Rotator Cuff'],
+    secondaryMuscles: ['Traps', 'Rhomboids'],
+    equipment: ['Cable Machine', 'Rope'],
+    instructions: {
+      th: 'จับเชือก ดึงมุหน้า บิดข้อมือ คว่ำบาคูหลัง แล้วควบคุมกลับ',
+      en: 'Pull rope to face, externally rotate, squeeze rear delts, control back'
+    },
+    metValue: 3.0
+  },
+
+  // Arms
+  {
+    id: 'incline_db_curl',
+    name: { th: 'อินไคลน์ ดัมเบลล์ คิร์ล', en: 'Incline DB Curl' },
+    primaryMuscles: ['Biceps'],
+    secondaryMuscles: ['Forearms'],
+    equipment: ['Dumbbells', 'Incline Bench'],
+    instructions: {
+      th: 'นอนเตียงเอียง ถือดัมเบลล์ทั้งสองข้าง โค้งขึ้น แล้วลงช้า',
+      en: 'Lie on incline bench, hold dumbbells arms hanging, curl up, lower controlled'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'tricep_rope_pushdown',
+    name: { th: 'เคเบิล ไทเซ็ป พุชดาวน์ เชือก', en: 'Tricep Rope Pushdown' },
+    primaryMuscles: ['Triceps'],
+    secondaryMuscles: [],
+    equipment: ['Cable Machine', 'Rope'],
+    instructions: {
+      th: 'จับเชือกเคเบิล ดันลงจนแขนตรง แยกเชือกออกเล็กน้อย แล้วควบคุมขึ้น',
+      en: 'Push rope down until arms extended, slight flare at bottom, control up'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'skullcrusher',
+    name: { th: 'สกัลล์เครสเชอร์', en: 'Skullcrusher (Lying Tricep Extension)' },
+    primaryMuscles: ['Triceps'],
+    secondaryMuscles: [],
+    equipment: ['EZ Bar', 'Dumbbells', 'Bench'],
+    instructions: {
+      th: 'นอนบนเตียง ถืออีซีบาร์เหนือหน้าอก ยืดข้อมือลงหลังหัว แล้วดันขึ้น',
+      en: 'Lie on bench, hold EZ bar over chest, lower behind head, extend up'
+    },
+    metValue: 3.5
+  },
+
+  // Legs
+  {
+    id: 'hack_squat',
+    name: { th: 'แฮ็ก สควอท', en: 'Hack Squat' },
+    primaryMuscles: ['Quadriceps'],
+    secondaryMuscles: ['Glutes', 'Calves'],
+    equipment: ['Hack Squat Machine'],
+    instructions: {
+      th: 'หลังพิงแผ่น Hack Squat วางเท้าบนแพลตฟอร์ม สควอทลง แล้วดันขึ้น',
+      en: 'Back on pad, feet on platform, squat down, press up'
+    },
+    metValue: 6.0
+  },
+  {
+    id: 'nordic_curl',
+    name: { th: 'นอร์ดิก เคิร์ล', en: 'Nordic Curl' },
+    primaryMuscles: ['Hamstrings'],
+    secondaryMuscles: ['Calves', 'Core'],
+    equipment: ['Nordic Curl Bench', 'Bodyweight'],
+    instructions: {
+      th: 'คุกเข่าปลายเท้ายึด ค่อยๆ โน้มตัวลงหน้าจนสุด แล้วดึงกลับด้วยแฮมสตริง',
+      en: 'Kneel feet anchored, lower body forward slowly, pull back with hamstrings'
+    },
+    metValue: 7.0
+  },
+  {
+    id: 'leg_press_feet_high',
+    name: { th: 'เลกเพรส วางเท้าสูง', en: 'Leg Press (High Feet)' },
+    primaryMuscles: ['Glutes', 'Hamstrings'],
+    secondaryMuscles: ['Quadriceps'],
+    equipment: ['Leg Press Machine'],
+    instructions: {
+      th: 'นั่งวางเท้าสูงบนแพลตฟอร์ม บีบน้ำหนักขึ้น เน้นกลูตและแฮมสตริง',
+      en: 'Sit, feet high on platform, press emphasizing glutes and hamstrings'
+    },
+    metValue: 4.0
+  },
+
+  // Core
+  {
+    id: 'leg_raise',
+    name: { th: 'เลก เรส', en: 'Leg Raise' },
+    primaryMuscles: ['Abs', 'Hip Flexors'],
+    secondaryMuscles: ['Obliques'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'นอนหลัง มือสองข้างอยู่ข้างลำตัว ยกขาตรงขึ้นจนขนานพื้น แล้วลงช้า',
+      en: 'Lie on back, arms at sides, raise straight legs to parallel, lower controlled'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'plank_weighted',
+    name: { th: 'แพลนก์ ถ่วงน้ำหนัก', en: 'Weighted Plank' },
+    primaryMuscles: ['Core', 'Abs'],
+    secondaryMuscles: ['Shoulders', 'Glutes'],
+    equipment: ['Weight Plate', 'Bodyweight'],
+    instructions: {
+      th: 'วางแผ่นน้ำหนักบนหลัง ท่าแพลนก์ ทรงตัวให้นานที่สุด',
+      en: 'Place plate on back, forearm plank, hold body straight'
+    },
+    metValue: 3.5
+  },
+
+  // === SBL SINGLE-ARM / ISOLATION EXERCISES ===
+
+  {
+    id: 'sa_recline_curl',
+    name: { th: 'ซิงเกิลอาร์ม รีไคลน์ คิร์ล', en: 'Single Arm Recline Curl' },
+    primaryMuscles: ['Biceps'],
+    secondaryMuscles: ['Forearms'],
+    equipment: ['Dumbbell', 'Incline Bench'],
+    instructions: {
+      th: 'นั่งเตียงเอียง ถือดัมเบลล์ข้างเดียว แขนห้อยลง โค้งขึ้น แล้วลงช้า',
+      en: 'Sit on incline bench, hold dumbbell one arm hanging, curl up, lower controlled'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'sa_machine_lateral_raise',
+    name: { th: 'ซิงเกิลอาร์ม แมชชีน แลทอรัล เรส', en: 'Single Arm Machine Lateral Raise' },
+    primaryMuscles: ['Side Delts'],
+    secondaryMuscles: ['Front Delts', 'Traps'],
+    equipment: ['Machine', 'Shoulder Press Machine'],
+    instructions: {
+      th: 'นั่งแมชชีน ยกข้างข้างเดียวจนขนานพื้น แล้วลงช้า',
+      en: 'Sit on machine, raise one arm to side until parallel, lower controlled'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'sa_pec_deck',
+    name: { th: 'ซิงเกิลอาร์ม เพ็คเดก', en: 'Single Arm Pec Deck' },
+    primaryMuscles: ['Chest'],
+    secondaryMuscles: ['Front Delts'],
+    equipment: ['Pec Deck Machine'],
+    instructions: {
+      th: 'นั่งเพ็คเดก รวมมือข้างเดียวเข้าหน้าอก แล้วควบคุมกลับ',
+      en: 'Sit on pec deck, bring one arm together at chest, control back'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'sa_kelso_shrug',
+    name: { th: 'ซิงเกิลอาร์ม เคลโซ ชรัคส์', en: 'Single Arm Kelso Shrug' },
+    primaryMuscles: ['Traps'],
+    secondaryMuscles: [],
+    equipment: ['Machine Row', 'Dumbbell'],
+    instructions: {
+      th: 'จับแฮนด์ดิลแมชชีนโรว ข้างเดียว ยกไหล่ขึ้นตรง คว่ำทราปิซิอัส แล้วปล่อย',
+      en: 'Grip machine row handle one arm, shrug shoulder straight up squeeze traps, release'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'supination',
+    name: { th: 'ซุปิเนชั่น ข้อมือ', en: 'Supination (Forearm)' },
+    primaryMuscles: ['Forearms'],
+    secondaryMuscles: [],
+    equipment: ['Dumbbell'],
+    instructions: {
+      th: 'ถือดัมเบลล์มือหงายหลัง บิดข้อมือหงายหน้า แล้วกลับ',
+      en: 'Hold dumbbell palm down, rotate palm up, return'
+    },
+    metValue: 2.5
+  },
+  {
+    id: 'sa_wrist_extension',
+    name: { th: 'ซิงเกิลอาร์ม วrist เอ็กซ์เตนชั่น เคเบิล', en: 'Single Arm Wrist Extension (Cable)' },
+    primaryMuscles: ['Forearms'],
+    secondaryMuscles: [],
+    equipment: ['Cable Machine', 'Straight Bar'],
+    instructions: {
+      th: 'จับบาร์เคเบิลมือเดียว ฝ่ามือหงายลง ยกข้อมือขึ้น แล้วค่อยปล่อย',
+      en: 'Grip cable bar one hand palm down, extend wrist up, lower controlled'
+    },
+    metValue: 2.5
+  },
+  {
+    id: 'sa_carter_extension',
+    name: { th: 'ซิงเกิลอาร์ม คาร์เตอร์ เอ็กซ์เตนชั่น', en: 'Single Arm Carter Extension' },
+    primaryMuscles: ['Triceps'],
+    secondaryMuscles: [],
+    equipment: ['Cable Machine', 'Rope'],
+    instructions: {
+      th: 'จับเชือกเคเบิลมือเดียว ดันลงจนแขนตรง เน้นไทเซ็ป แล้วควบคุมขึ้น',
+      en: 'Grip cable rope one hand, push down until arm extended focus tricep, control up'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'sa_top_half_pullover',
+    name: { th: 'ซิงเกิลอาร์ม ท็อปแฮฟ พูลออเวอร์', en: 'Single Arm Top Half Pullover' },
+    primaryMuscles: ['Chest'],
+    secondaryMuscles: ['Lats', 'Triceps'],
+    equipment: ['Dumbbell', 'Cable Machine'],
+    instructions: {
+      th: 'ทำท่าพูลออเวอร์แค่ครึ่งบนของการเคลื่อนไหว ข้อศอมห้อยตรง',
+      en: 'Perform pullover only top half of range elbow straight down'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'sa_reverse_fly',
+    name: { th: 'ซิงเกิลอาร์ม รีเวิร์ส ฟลาย', en: 'Single Arm Reverse Fly' },
+    primaryMuscles: ['Rear Delts'],
+    secondaryMuscles: ['Traps', 'Rhomboids'],
+    equipment: ['Dumbbell', 'Cable Machine'],
+    instructions: {
+      th: 'คางตัวไปหน้า ถือน้ำหนักข้างเดียว แกว่งมือหลัง คว่ำบาคูหลัง แล้วลงช้า',
+      en: 'Hinge forward hold weight one arm, fly back squeezing rear delts, lower controlled'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'sa_cable_top_half_hammer_curl',
+    name: { th: 'ซิงเกิลอาร์ม เคเบิล ท็อปแฮฟฟ์ แฮมเมอร์ คิร์ล', en: 'Single Arm Cable Top Half Hammer Curl' },
+    primaryMuscles: ['Forearms'],
+    secondaryMuscles: [],
+    equipment: ['Cable Machine', 'Straight Bar'],
+    instructions: {
+      th: 'จับบาร์เคเบิลมือเดียวแบบ overhand grip โค้งครึ่งบน แล้วควบคุมลง',
+      en: 'Grip cable bar one hand overhand grip, curl top half range, lower controlled'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'sa_shoulder_flexion',
+    name: { th: 'ซิงเกิลอาร์ม ชูลเดอร์ เฟลกซ์เชิน', en: 'Single Arm Shoulder Flexion' },
+    primaryMuscles: ['Front Delts'],
+    secondaryMuscles: ['Side Delts', 'Upper Chest'],
+    equipment: ['Dumbbell', 'Cable Machine'],
+    instructions: {
+      th: 'ยกแขนตรงหน้าข้างเดียวจนขนานพื้น แล้วค่อยปล่อย',
+      en: 'Raise one arm straight forward until parallel, lower controlled'
+    },
+    metValue: 2.5
+  },
+  {
+    id: 'sa_incline_cable_fly',
+    name: { th: 'ซิงเกิลอาร์ม อินไคลน์ เคเบิล ฟลาย', en: 'Single Arm Incline Cable Fly' },
+    primaryMuscles: ['Upper Chest'],
+    secondaryMuscles: ['Front Delts'],
+    equipment: ['Cable Machine', 'Incline Bench'],
+    instructions: {
+      th: 'นั่งเตียงเอียงระหว่างเคเบิล รวมมือข้างเดียวขึ้นหน้าอกบน แล้วควบคุมกลับ',
+      en: 'Sit incline bench between cables, bring one arm up to upper chest, control back'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'sa_sagittal_pullover',
+    name: { th: 'ซิงเกิลอาร์ม ซาจิจจัล พูลออเวอร์ แขนตรง', en: 'Single Arm Sagittal Pullover (Straight Arm)' },
+    primaryMuscles: ['Lats'],
+    secondaryMuscles: ['Chest', 'Triceps'],
+    equipment: ['Cable Machine', 'Dumbbell'],
+    instructions: {
+      th: 'ทำท่าพูลออเวอร์แขนตรงในระนาบซาจิจจัล ออกแรงจากแขนที่ต่ำกว่าข้อศอก',
+      en: 'Straight-arm pullover in sagittal plane, drive from below elbow'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'sa_frontal_pullover',
+    name: { th: 'ซิงเกิลอาร์ม ฟรอนทัล พูลออเวอร์ แขนตรง', en: 'Single Arm Frontal Pullover (Straight Arm)' },
+    primaryMuscles: ['Lats', 'Chest'],
+    secondaryMuscles: ['Triceps'],
+    equipment: ['Cable Machine', 'Dumbbell'],
+    instructions: {
+      th: 'ทำท่าพูลออเวอร์แขนตรงในระนาบฟรอนทัล ออกแรงจากแขนที่ต่ำกว่าข้อศอก',
+      en: 'Straight-arm pullover in frontal plane, drive from below elbow'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'sa_wrist_flexion',
+    name: { th: 'ซิงเกิลอาร์ม วrist เฟลกซ์เชิน เคเบิล', en: 'Single Arm Wrist Flexion (Cable)' },
+    primaryMuscles: ['Forearms'],
+    secondaryMuscles: [],
+    equipment: ['Cable Machine', 'Straight Bar'],
+    instructions: {
+      th: 'จับบาร์เคเบิลมือเดียว ฝ่ามือหงายหน้า ยกข้อมือขึ้น คว่ำไขว้หน้า แล้วค่อยปล่อย',
+      en: 'Grip cable bar one hand palm up, flex wrist up squeeze forearm, lower controlled'
+    },
+    metValue: 2.5
+  },
 ];
 
 export const muscleGroups = [
@@ -491,6 +1460,8 @@ export const muscleGroups = [
   'Legs',
   'Core',
   'Glutes',
+  'Inner Thighs',
+  'Full Body',
 ];
 
 export const equipmentList = [
@@ -503,6 +1474,34 @@ export const equipmentList = [
   'Bench',
   'Smith Machine',
   'Landmine',
+  'Kettlebell',
+  'Weight Plate',
+  'Pec Deck Machine',
+  'Resistance Band',
+  'Ankle Strap',
+  'Farmer Walk Handles',
+  'TRX',
+  'Ab Wheel',
+  'Incline Bench',
+  'Decline Bench',
+  'Leg Press Machine',
+  'Leg Curl Machine',
+  'Leg Extension Machine',
+  'Calf Raise Machine',
+  'Seated Calf Raise Machine',
+  'Shoulder Press Machine',
+  'Chest Press Machine',
+  'Seated Row Machine',
+  'Dip Bars',
+  'Weight Belt',
+  'Hack Squat Machine',
+  'Nordic Curl Bench',
+  'EZ Bar',
+  'Straight Bar',
+  'Rope',
+  'Preacher Curl Bench',
+  'Chest-Supported Row Machine',
+  'T-Bar Row Machine',
 ];
 
 export function getExerciseById(id: string): Exercise | undefined {
