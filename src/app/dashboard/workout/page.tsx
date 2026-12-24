@@ -60,6 +60,10 @@ export default function WorkoutPage() {
   const [selectedMuscle, setSelectedMuscle] = useState('');
   const [restTimer, setRestTimer] = useState<{ exerciseId: string; setId: string; seconds: number } | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  // Countdown timer (user-set minutes), independent of the elapsed clock.
+  const [countdownMinutes, setCountdownMinutes] = useState('');
+  const [countdownRemaining, setCountdownRemaining] = useState(0);
+  const [countdownRunning, setCountdownRunning] = useState(false);
   const [editingNotes, setEditingNotes] = useState<string | null>(null);
   const notesInputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -94,6 +98,20 @@ export default function WorkoutPage() {
   useEffect(() => {
     if (restTimerFinished) playRestTimerSound();
   }, [restTimerFinished]);
+
+  // Tick the countdown while it runs; stop + chime when it reaches 0:00.
+  useEffect(() => {
+    if (!countdownRunning || countdownRemaining <= 0) return;
+    const interval = setInterval(() => {
+      const next = countdownRemaining - 1;
+      setCountdownRemaining(next);
+      if (next <= 0) {
+        setCountdownRunning(false);
+        playRestTimerSound();
+      }
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [countdownRunning, countdownRemaining]);
 
   // Handle keyboard shortcuts
   useEffect(() => {
@@ -267,6 +285,31 @@ export default function WorkoutPage() {
     }
   };
 
+  const countdownMins = parseInt(countdownMinutes) || 0;
+
+  const handleCountdownStartPause = () => {
+    if (countdownRunning) {
+      setCountdownRunning(false);
+      return;
+    }
+    // Seed from the input only when starting from 0:00.
+    const seed = countdownRemaining > 0 ? countdownRemaining : countdownMins * 60;
+    if (seed <= 0) return;
+    setCountdownRemaining(seed);
+    setCountdownRunning(true);
+  };
+
+  const handleCountdownReset = () => {
+    setCountdownRunning(false);
+    setCountdownRemaining(countdownMins * 60);
+  };
+
+  const handleCountdownInput = (value: string) => {
+    setCountdownMinutes(value);
+    // Live preview while not running; running/paused time is kept until Reset.
+    if (!countdownRunning) setCountdownRemaining((parseInt(value) || 0) * 60);
+  };
+
   const handleAddSet = (exerciseId: string) => {
     addSet(exerciseId);
   };
@@ -327,6 +370,42 @@ export default function WorkoutPage() {
           </Button>
         </div>
       </div>
+
+      {/* Countdown Timer */}
+      <Card variant="outlined" padding="sm" className="flex flex-wrap items-center gap-3">
+        <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          Countdown
+        </span>
+        <input
+          type="number"
+          min={1}
+          max={600}
+          value={countdownMinutes}
+          onChange={(e) => handleCountdownInput(e.target.value)}
+          disabled={countdownRunning}
+          placeholder="45"
+          aria-label="Countdown minutes"
+          className="w-16 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-center focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
+        />
+        <span className="text-sm text-slate-500 dark:text-slate-400">min</span>
+        <span
+          className={`text-2xl font-mono font-bold tabular-nums ${countdownRunning ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}`}
+        >
+          {Math.floor(countdownRemaining / 60)}:{String(countdownRemaining % 60).padStart(2, '0')}
+        </span>
+        <div className="flex gap-2 ml-auto">
+          <Button
+            size="sm"
+            variant={countdownRunning ? 'secondary' : 'primary'}
+            onClick={handleCountdownStartPause}
+          >
+            {countdownRunning ? '⏸ Pause' : '▶ Start'}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={handleCountdownReset}>
+            🔄 Reset
+          </Button>
+        </div>
+      </Card>
 
       {/* Workout Notes */}
       <Card variant="outlined" padding="md">
