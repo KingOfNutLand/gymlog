@@ -14,19 +14,28 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Background follows the app's data-theme only (set by the inline script / dashboard layout),
+   not the OS preference — otherwise light theme on a dark OS paints a black page under white cards. */
+[data-theme=dark] {
+  --background: #0a0a0a;
+  --foreground: #ededed;
 }
 
 body {
-  background: var(--background);
+  background:
+    radial-gradient(1100px 520px at 50% -220px, rgb(16 185 129 / 0.10), transparent 70%),
+    var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+[data-theme=dark] body {
+  background:
+    radial-gradient(1100px 520px at 50% -220px, rgb(16 185 129 / 0.14), transparent 70%),
+    radial-gradient(800px 400px at 100% 100%, rgb(6 182 212 / 0.07), transparent 70%),
+    var(--background);
 }
 
 /* Custom scrollbar */
@@ -86,6 +95,28 @@ body {
 
 .animate-slide-up {
   animation: slideUp 200ms ease-out;
+}
+
+/* Subtle lift for cards that act as links */
+.hover-lift {
+  transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -12px rgb(15 23 42 / 0.18);
+}
+[data-theme=dark] .hover-lift:hover {
+  box-shadow: 0 12px 24px -12px rgb(0 0 0 / 0.6);
+}
+
+/* Frosted surface used by the header and modals */
+.glass {
+  background: rgb(255 255 255 / 0.78);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+[data-theme=dark] .glass {
+  background: rgb(15 23 42 / 0.78);
 }
 
 /* Number input styling */

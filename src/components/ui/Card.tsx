@@ -10,22 +10,22 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 export const Card = forwardRef<HTMLDivElement, CardProps>(
   ({ className = '', variant = 'default', padding = 'md', children, ...props }, ref) => {
     const variants = {
-      default: 'bg-white dark:bg-slate-900 shadow-sm',
-      outlined: 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700',
-      elevated: 'bg-white dark:bg-slate-900 shadow-lg',
+      default: 'bg-white dark:bg-slate-900 shadow-[0_1px_2px_rgb(15_23_42/0.05),0_8px_24px_-16px_rgb(15_23_42/0.15)]',
+      outlined: 'bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_1px_2px_rgb(15_23_42/0.04)]',
+      elevated: 'bg-white dark:bg-slate-900 shadow-[0_2px_4px_rgb(15_23_42/0.06),0_16px_32px_-16px_rgb(15_23_42/0.25)]',
     };
-    
+
     const paddings = {
       none: '',
       sm: 'p-4',
-      md: 'p-6',
-      lg: 'p-8',
+      md: 'p-5 sm:p-6',
+      lg: 'p-6 sm:p-8',
     };
 
     return (
       <div
         ref={ref}
-        className={`rounded-xl ${variants[variant]} ${paddings[padding]} ${className}`}
+        className={`rounded-2xl ${variants[variant]} ${paddings[padding]} ${className}`}
         {...props}
       >
         {children}

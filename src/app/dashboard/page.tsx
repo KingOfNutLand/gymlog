@@ -17,13 +17,13 @@ interface StatCardProps {
 
 function StatCard({ title, value, subtitle, icon, trend, href }: StatCardProps) {
   return (
-    <Card variant="outlined" padding="md" className="h-full">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{title}</p>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-3xl font-bold text-slate-900 dark:text-white">{value}</span>
-            {subtitle && <span className="text-sm text-slate-500 dark:text-slate-400 self-end mb-1">{subtitle}</span>}
+    <Card variant="outlined" padding="md" className="group h-full hover-lift">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">{title}</p>
+          <div className="mt-1.5 flex items-baseline gap-1.5">
+            <span className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">{value}</span>
+            {subtitle && <span className="text-xs font-medium text-slate-400 dark:text-slate-500 self-end mb-1">{subtitle}</span>}
           </div>
           {trend && (
             <div className="mt-2 flex items-center gap-1 text-sm">
@@ -34,10 +34,12 @@ function StatCard({ title, value, subtitle, icon, trend, href }: StatCardProps) 
             </div>
           )}
         </div>
-        <div className="text-4xl">{icon}</div>
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-2xl shadow-[inset_0_0_0_1px_rgb(16_185_129/0.15)] transition-transform duration-200 group-hover:scale-105 dark:bg-emerald-900/25">
+          {icon}
+        </div>
       </div>
       {href && (
-        <Link href={href} className="mt-4 block text-center text-sm font-medium text-emerald-600 hover:text-emerald-700 dark:text-emerald-400">
+        <Link href={href} className="mt-4 block text-center text-sm font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400">
           View details →
         </Link>
       )}
