@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useStore } from '@/lib/store';
 import { getWorkoutSession } from '@/lib/storage';
@@ -12,7 +12,9 @@ export default function WorkoutDetailPage() {
   const router = useRouter();
   const { userData } = useStore();
   const [workout, setWorkout] = useState<WorkoutSession | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [isRunning, setIsRunning] = useState(false);
+  const [remainingTime, setRemainingTime] = useState(0);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
   const id = params.id;
 
   useEffect(() => {
@@ -22,35 +24,61 @@ export default function WorkoutDetailPage() {
         return;
       }
 
-      // First check in userData
       let found = userData.workouts.find(w => w.id === id);
-
-      // If not found, fetch from IndexedDB
       if (!found) {
         found = await getWorkoutSession(id);
       }
-
       if (found) {
         setWorkout(found);
       } else {
         router.push('/dashboard/workout');
       }
-      setLoading(false);
     };
-
     fetchWorkout();
   }, [id, router, userData.workouts]);
 
-  if (loading) {
-    return (
-      <div className="max-w-3xl mx-auto space-y-6">
-        <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-slate-200 dark:bg-slate-700 rounded w-3/4"></div>
-          <div className="h-64 bg-slate-200 dark:bg-slate-700 rounded-xl"></div>
-        </div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (isRunning && remainingTime > 0) {
+      timerRef.current = setInterval(() => {
+        setRemainingTime(prev => {
+          if (prev <= 1) {
+            if (timerRef.current) clearInterval(timerRef.current);
+            setIsRunning(false);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }
+    };
+  }, [isRunning, remainingTime]);
+
+  const startTimer = () => {
+    if (isRunning) return;
+    // Seed from workout duration only when the user presses Start — never on page load
+    const seed = remainingTime > 0 ? remainingTime : (workout?.duration ?? 0) * 60;
+    if (seed <= 0) return;
+    setRemainingTime(seed);
+    setIsRunning(true);
+  };
+
+  const stopTimer = () => {
+    if (isRunning) {
+      setIsRunning(false);
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }
+    }
+  };
+
+  const resetTimer = () => {
+    stopTimer();
+    setRemainingTime(0);
+  };
 
   if (!workout) {
     return (
@@ -75,7 +103,6 @@ export default function WorkoutDetailPage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
@@ -101,46 +128,48 @@ export default function WorkoutDetailPage() {
             )}
           </div>
         </div>
-        <Button variant="secondary" onClick={() => router.back()}>
-          ← Back
-        </Button>
+        <div className="flex gap-2">
+          {!isRunning && (
+            <Button variant="secondary" onClick={startTimer}>
+              ⏱️ Start Timer
+            </Button>
+          )}
+          {isRunning && (
+            <Button variant="ghost" onClick={stopTimer}>
+              ⏸️ Pause Timer
+            </Button>
+          )}
+          <Button variant="ghost" onClick={resetTimer}>
+            🔄 Reset
+          </Button>
+          <Button onClick={() => router.back()}>
+            ← Back
+          </Button>
+        </div>
       </div>
 
-      {/* Summary Stats */}
+      {/* Timer Display — visible while running or paused, hidden after reset */}
+      {remainingTime > 0 && (
+        <Card variant="outlined" padding="md" className="text-center">
+          <div className="text-5xl font-bold text-emerald-600 dark:text-emerald-400 mb-2">
+            {Math.floor(remainingTime / 60)}:{String(remainingTime % 60).padStart(2, '0')}
+          </div>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            {isRunning ? 'Timer counting down' : 'Timer paused'}
+          </p>
+        </Card>
+      )}
+
+      {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
-        <StatCard
-          title="Duration"
-          value={`${workout.duration || 0} min`}
-          icon="⏱️"
-        />
-        <StatCard
-          title="Exercises"
-          value={workout.exercises.length}
-          icon="🏋️"
-        />
-        <StatCard
-          title="Completed Sets"
-          value={totalSets}
-          icon="✅"
-        />
-        <StatCard
-          title="Total Volume"
-          value={`${totalVolume.toLocaleString()} kg`}
-          icon="📊"
-        />
-        <StatCard
-          title="Calories (est.)"
-          value={workout.estimatedCalories || 0}
-          icon="🔥"
-        />
-        <StatCard
-          title="Notes"
-          value={workout.notes ? '✓' : '–'}
-          icon="📝"
-        />
+        <StatCard title="Duration" value={`${workout.duration || 0} min`} icon="⏱️" />
+        <StatCard title="Exercises" value={workout.exercises.length} icon="🏋️" />
+        <StatCard title="Completed Sets" value={totalSets} icon="✅" />
+        <StatCard title="Total Volume" value={`${totalVolume.toLocaleString()} kg`} icon="📊" />
+        <StatCard title="Calories (est.)" value={workout.estimatedCalories || 0} icon="🔥" />
+        <StatCard title="Notes" value={workout.notes ? '✓' : '–'} icon="📝" />
       </div>
 
-      {/* Workout Notes */}
       {workout.notes && (
         <Card variant="outlined" padding="md">
           <CardTitle className="mb-2">Workout Notes</CardTitle>
@@ -148,7 +177,6 @@ export default function WorkoutDetailPage() {
         </Card>
       )}
 
-      {/* Exercises */}
       <div className="space-y-4">
         {workout.exercises.map((exercise, exerciseIndex) => (
           <Card variant="outlined" padding="md" key={exercise.id}>
@@ -178,7 +206,6 @@ export default function WorkoutDetailPage() {
               </div>
             )}
 
-            {/* Sets Table */}
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
@@ -220,14 +247,6 @@ export default function WorkoutDetailPage() {
           </Card>
         ))}
       </div>
-
-      {workout.exercises.length === 0 && (
-        <Card variant="outlined" padding="lg" className="text-center">
-          <p className="text-slate-500 dark:text-slate-400">
-            This workout has no exercises
-          </p>
-        </Card>
-      )}
     </div>
   );
 }
