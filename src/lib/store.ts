@@ -9,8 +9,12 @@ interface StoreState {
   currentWorkout: WorkoutSession | null;
   isWorkoutActive: boolean;
   workoutStartTime: number | null;
+  workoutTimerRunning: boolean;
+  workoutAccumulatedMs: number;
+  workoutLastResumeAt: number | null;
   setTheme: (theme: UserData['theme']) => void;
   startWorkout: (workoutDayId?: string) => void;
+  toggleWorkoutTimer: () => void;
   endWorkout: () => Promise<WorkoutSession | null>;
   addExerciseToWorkout: (exerciseId: string) => void;
   removeExerciseFromWorkout: (exerciseId: string) => void;
@@ -75,6 +79,10 @@ export const useStore = create<StoreState>()(
       currentWorkout: null,
       isWorkoutActive: false,
       workoutStartTime: null,
+      // Timer never runs until the user presses Start.
+      workoutTimerRunning: false,
+      workoutAccumulatedMs: 0,
+      workoutLastResumeAt: null,
       allExercises: exercises,
 
       setTheme: (theme) => set((state) => {
@@ -93,15 +101,41 @@ export const useStore = create<StoreState>()(
           totalSets: 0,
           estimatedCalories: 0,
         };
-        set({ currentWorkout: newWorkout, isWorkoutActive: true, workoutStartTime: Date.now() });
+        set({
+          currentWorkout: newWorkout,
+          isWorkoutActive: true,
+          workoutStartTime: Date.now(),
+          workoutTimerRunning: false,
+          workoutAccumulatedMs: 0,
+          workoutLastResumeAt: null,
+        });
       },
 
+      toggleWorkoutTimer: () => set((state) => {
+        if (!state.isWorkoutActive) return state;
+        if (state.workoutTimerRunning) {
+          const extra = state.workoutLastResumeAt ? Date.now() - state.workoutLastResumeAt : 0;
+          return {
+            workoutTimerRunning: false,
+            workoutAccumulatedMs: state.workoutAccumulatedMs + extra,
+            workoutLastResumeAt: null,
+          };
+        }
+        return { workoutTimerRunning: true, workoutLastResumeAt: Date.now() };
+      }),
+
       endWorkout: async () => {
-        const { currentWorkout, workoutStartTime, allExercises } = get();
+        const {
+          currentWorkout, workoutStartTime, allExercises,
+          workoutTimerRunning, workoutAccumulatedMs, workoutLastResumeAt,
+        } = get();
         if (!currentWorkout || !workoutStartTime) return null;
 
         const endedAt = Date.now();
-        const duration = Math.max(1, Math.round((endedAt - workoutStartTime) / 1000 / 60));
+        // Duration = only the time the timer actually ran, excluding pauses.
+        const elapsedMs = workoutAccumulatedMs +
+          (workoutTimerRunning && workoutLastResumeAt ? endedAt - workoutLastResumeAt : 0);
+        const duration = Math.max(1, Math.round(elapsedMs / 60000));
         const stats = calculateWorkoutStats(currentWorkout, allExercises, duration);
 
         const completedWorkout: WorkoutSession = {
@@ -119,6 +153,9 @@ export const useStore = create<StoreState>()(
           currentWorkout: null, 
           isWorkoutActive: false, 
           workoutStartTime: null,
+          workoutTimerRunning: false,
+          workoutAccumulatedMs: 0,
+          workoutLastResumeAt: null,
           userData 
         });
         
@@ -347,6 +384,9 @@ export const useStore = create<StoreState>()(
         currentWorkout: null,
         isWorkoutActive: false,
         workoutStartTime: null,
+        workoutTimerRunning: false,
+        workoutAccumulatedMs: 0,
+        workoutLastResumeAt: null,
         allExercises: exercises,
       }),
     }),
@@ -359,11 +399,18 @@ export const useStore = create<StoreState>()(
         currentWorkout: state.currentWorkout,
         isWorkoutActive: state.isWorkoutActive,
         workoutStartTime: state.workoutStartTime,
+        workoutTimerRunning: state.workoutTimerRunning,
+        workoutAccumulatedMs: state.workoutAccumulatedMs,
+        workoutLastResumeAt: state.workoutLastResumeAt,
       }),
       merge: (persistedState, currentState) => {
         const persisted = persistedState as Partial<StoreState>;
         const userData = persisted.userData;
         const customExercises = userData?.customExercises ?? [];
+        // Refresh pauses the clock: bank whatever ran since the last resume, then don't auto-restart.
+        const bankedMs = persisted.workoutTimerRunning && persisted.workoutLastResumeAt
+          ? (persisted.workoutAccumulatedMs ?? 0) + (Date.now() - persisted.workoutLastResumeAt)
+          : persisted.workoutAccumulatedMs ?? 0;
         return {
           ...currentState,
           ...persisted,
@@ -371,6 +418,9 @@ export const useStore = create<StoreState>()(
           currentWorkout: persisted.currentWorkout ?? null,
           isWorkoutActive: persisted.isWorkoutActive ?? false,
           workoutStartTime: persisted.workoutStartTime ?? null,
+          workoutTimerRunning: false,
+          workoutAccumulatedMs: bankedMs,
+          workoutLastResumeAt: null,
           userData: {
             ...currentState.userData,
             ...userData,

@@ -33,7 +33,10 @@ export default function WorkoutPage() {
     userData, 
     currentWorkout, 
     isWorkoutActive, 
-    workoutStartTime,
+    workoutTimerRunning,
+    workoutAccumulatedMs,
+    workoutLastResumeAt,
+    toggleWorkoutTimer,
     startWorkout, 
     endWorkout, 
     addExerciseToWorkout, 
@@ -72,12 +75,12 @@ export default function WorkoutPage() {
   const restTimerRunning = restTimer !== null && restTimer.seconds > 0;
   const restTimerFinished = restTimer !== null && restTimer.seconds <= 0;
 
-  // Tick the elapsed workout clock while a workout is active.
+  // Tick the elapsed workout clock only while the user has it running.
   useEffect(() => {
-    if (!workoutActive) return;
+    if (!workoutActive || !workoutTimerRunning) return;
     const interval = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(interval);
-  }, [workoutActive]);
+  }, [workoutActive, workoutTimerRunning]);
 
   // Count down the rest timer, stopping the interval while paused at 0:00.
   useEffect(() => {
@@ -247,7 +250,9 @@ export default function WorkoutPage() {
   }
 
   // Active workout
-  const elapsedSeconds = workoutStartTime ? Math.max(0, Math.floor((now - workoutStartTime) / 1000)) : 0;
+  const elapsedMs = workoutAccumulatedMs +
+    (workoutTimerRunning && workoutLastResumeAt ? now - workoutLastResumeAt : 0);
+  const elapsedSeconds = Math.max(0, Math.floor(elapsedMs / 1000));
   const totalSets = currentWorkout.exercises.reduce((sum, ex) => sum + ex.sets.filter(s => s.completed).length, 0);
   const totalVolume = currentWorkout.exercises.reduce((sum, ex) => 
     sum + ex.sets.filter(s => s.completed).reduce((s, set) => s + set.weight * set.reps, 0), 0);
@@ -288,6 +293,13 @@ export default function WorkoutPage() {
           <div className="text-3xl font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
             {Math.floor(elapsedSeconds / 60)}:{String(elapsedSeconds % 60).padStart(2, '0')}
           </div>
+          <Button
+            size="sm"
+            variant={workoutTimerRunning ? 'secondary' : 'primary'}
+            onClick={toggleWorkoutTimer}
+          >
+            {workoutTimerRunning ? '⏸ Pause' : '▶ Start'}
+          </Button>
           <div className="hidden sm:block border-l border-slate-200 dark:border-slate-700 pl-4">
             <p className="text-sm text-slate-500 dark:text-slate-400">Duration</p>
             {activeDay && (
