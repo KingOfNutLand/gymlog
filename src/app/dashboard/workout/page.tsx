@@ -6,24 +6,37 @@ import { useStore } from '@/lib/store';
 import { Button, Card, CardTitle, Input, Select } from '@/components/ui';
 import { WorkoutDay, WorkoutExercise, WorkoutSet } from '@/types';
 
-function playRestTimerSound() {
+// "Time's up" alert: louder 3-beep chime + vibration (Android; iOS ignores vibrate).
+function notifyTimeUp() {
   try {
     const AudioContextCtor =
       window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioContextCtor) return;
-    const audioCtx = new AudioContextCtor();
-    const oscillator = audioCtx.createOscillator();
-    const gainNode = audioCtx.createGain();
-    oscillator.connect(gainNode);
-    gainNode.connect(audioCtx.destination);
-    oscillator.frequency.value = 880;
-    oscillator.type = 'sine';
-    gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
-    oscillator.start();
-    oscillator.stop(audioCtx.currentTime + 0.5);
+    if (AudioContextCtor) {
+      const audioCtx = new AudioContextCtor();
+      const t0 = audioCtx.currentTime;
+      for (let i = 0; i < 3; i++) {
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscillator.frequency.value = 950;
+        oscillator.type = 'sine';
+        const start = t0 + i * 0.35;
+        gainNode.gain.setValueAtTime(0.0001, start);
+        gainNode.gain.exponentialRampToValueAtTime(0.3, start + 0.02);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, start + 0.3);
+        oscillator.start(start);
+        oscillator.stop(start + 0.32);
+      }
+      setTimeout(() => audioCtx.close().catch(() => {}), 1600);
+    }
   } catch {
     // Sound is best-effort; browsers may block audio without a prior gesture.
+  }
+  try {
+    navigator.vibrate?.([300, 150, 300, 150, 600]);
+  } catch {
+    // Vibration is best-effort; unsupported on iOS and some desktops.
   }
 }
 
@@ -97,7 +110,7 @@ export default function WorkoutPage() {
   }, [restTimerRunning]);
 
   useEffect(() => {
-    if (restTimerFinished) playRestTimerSound();
+    if (restTimerFinished) notifyTimeUp();
   }, [restTimerFinished]);
 
   // Tick the countdown while it runs; stop + chime when it reaches 0:00.
@@ -108,7 +121,7 @@ export default function WorkoutPage() {
       setCountdownRemaining(next);
       if (next <= 0) {
         setCountdownRunning(false);
-        playRestTimerSound();
+        notifyTimeUp();
       }
     }, 1000);
     return () => clearInterval(interval);
