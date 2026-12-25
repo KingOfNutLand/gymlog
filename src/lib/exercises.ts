@@ -1609,6 +1609,18 @@ export const exercises: Exercise[] = [
     metValue: 4.0
   },
   {
+    id: 'planche_lean_push_up',
+    name: { th: 'แพลนช์ ลีน พุชอัพ', en: 'Planche Lean Push-up' },
+    primaryMuscles: ['Shoulders'],
+    secondaryMuscles: ['Chest', 'Triceps', 'Core'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'มือวางใกล้เอว นิ้วชี้ไปด้านข้าง เอนตัวไปข้างหน้า เกร็งลำตัว งอข้อศอกลงใกล้พื้นแล้วดันกลับ',
+      en: 'Hands by hips with fingers turned out, lean forward bracing core, bend elbows toward floor and press back up'
+    },
+    metValue: 6.5
+  },
+  {
     id: 'tuck_planche',
     name: { th: 'ทัค แพลนช์', en: 'Tuck Planche' },
     primaryMuscles: ['Shoulders'],
