@@ -8,8 +8,8 @@ import { Button, Card, CardTitle, Input, Select } from '@/components/ui';
 import { WorkoutDay, WorkoutExercise, WorkoutSet } from '@/types';
 import { localeTag, pickName, useLang, useMuscle, useT } from '@/lib/i18n';
 
-// "Time's up" alert: louder 3-beep chime + vibration (Android; iOS ignores vibrate).
-function notifyTimeUp() {
+// "Time's up" chime: 3 beeps (Android; iOS ignores vibrate).
+function playChime() {
   try {
     const AudioContextCtor =
       window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -35,10 +35,31 @@ function notifyTimeUp() {
   } catch {
     // Sound is best-effort; browsers may block audio without a prior gesture.
   }
+}
+
+// Repeat the vibration pattern until stopVibrateLoop() is called.
+// shortcut: vibration pauses if the tab is backgrounded or the screen locks (browser throttles timers); revisit if a wake lock/notification is needed.
+let vibrateInterval: ReturnType<typeof setInterval> | null = null;
+
+function startVibrateLoop() {
+  stopVibrateLoop();
   try {
-    navigator.vibrate?.([300, 150, 300, 150, 600]);
+    navigator.vibrate?.([600, 200]);
+    vibrateInterval = setInterval(() => navigator.vibrate?.([600, 200]), 800);
   } catch {
     // Vibration is best-effort; unsupported on iOS and some desktops.
+  }
+}
+
+function stopVibrateLoop() {
+  if (vibrateInterval) {
+    clearInterval(vibrateInterval);
+    vibrateInterval = null;
+  }
+  try {
+    navigator.vibrate?.(0);
+  } catch {
+    // Vibration is best-effort.
   }
 }
 
@@ -84,6 +105,7 @@ export default function WorkoutPage() {
   const [countdownSeconds, setCountdownSeconds] = useState('');
   const [countdownRemaining, setCountdownRemaining] = useState(0);
   const [countdownRunning, setCountdownRunning] = useState(false);
+  const [countdownDone, setCountdownDone] = useState(false);
   const [editingNotes, setEditingNotes] = useState<string | null>(null);
   const notesInputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -99,6 +121,7 @@ export default function WorkoutPage() {
   const workoutActive = isWorkoutActive && !!currentWorkout;
   const restTimerRunning = restTimer !== null && restTimer.seconds > 0;
   const restTimerFinished = restTimer !== null && restTimer.seconds <= 0;
+  const alarmOn = restTimerFinished || countdownDone;
 
   // Tick the elapsed workout clock only while the user has it running.
   useEffect(() => {
@@ -116,11 +139,15 @@ export default function WorkoutPage() {
     return () => clearInterval(interval);
   }, [restTimerRunning]);
 
+  // Chime once and vibrate continuously until the user stops the alarm.
   useEffect(() => {
-    if (restTimerFinished) notifyTimeUp();
-  }, [restTimerFinished]);
+    if (!alarmOn) return;
+    playChime();
+    startVibrateLoop();
+    return stopVibrateLoop;
+  }, [alarmOn]);
 
-  // Tick the countdown while it runs; stop + chime when it reaches 0:00.
+  // Tick the countdown while it runs; mark done at 0:00 (alarm effect takes over).
   useEffect(() => {
     if (!countdownRunning || countdownRemaining <= 0) return;
     const interval = setInterval(() => {
@@ -128,7 +155,7 @@ export default function WorkoutPage() {
       setCountdownRemaining(next);
       if (next <= 0) {
         setCountdownRunning(false);
-        notifyTimeUp();
+        setCountdownDone(true);
       }
     }, 1000);
     return () => clearInterval(interval);
@@ -318,13 +345,20 @@ export default function WorkoutPage() {
     // Seed from the inputs only when starting from 0:00.
     const seed = countdownRemaining > 0 ? countdownRemaining : countdownSeed;
     if (seed <= 0) return;
+    setCountdownDone(false);
     setCountdownRemaining(seed);
     setCountdownRunning(true);
   };
 
   const handleCountdownReset = () => {
     setCountdownRunning(false);
+    setCountdownDone(false);
     setCountdownRemaining(countdownSeed);
+  };
+
+  const handleCountdownStop = () => {
+    setCountdownDone(false);
+    setCountdownRemaining(0);
   };
 
   const handleCountdownInput = (field: 'min' | 'sec', value: string) => {
@@ -332,6 +366,7 @@ export default function WorkoutPage() {
     else setCountdownSeconds(value);
     // Live preview while not running; running/paused time is kept until Reset.
     if (!countdownRunning) {
+      setCountdownDone(false);
       const m = field === 'min' ? parseInt(value) || 0 : countdownMins;
       const s = field === 'sec' ? parseInt(value) || 0 : countdownSecs;
       setCountdownRemaining(m * 60 + s);
@@ -429,18 +464,24 @@ export default function WorkoutPage() {
         />
         <span className="text-sm text-slate-500 dark:text-slate-400">{t('sec')}</span>
         <span
-          className={`text-2xl font-mono font-bold tabular-nums ${countdownRunning ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}`}
+          className={`text-2xl font-mono font-bold tabular-nums ${countdownDone ? 'text-red-600 dark:text-red-400' : countdownRunning ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}`}
         >
           {Math.floor(countdownRemaining / 60)}:{String(countdownRemaining % 60).padStart(2, '0')}
         </span>
         <div className="flex gap-2 ml-auto">
-          <Button
-            size="sm"
-            variant={countdownRunning ? 'secondary' : 'primary'}
-            onClick={handleCountdownStartPause}
-          >
-            {countdownRunning ? t('⏸ Pause') : t('▶ Start')}
-          </Button>
+          {countdownDone ? (
+            <Button size="sm" variant="danger" onClick={handleCountdownStop}>
+              ⏹ {t('Stop')}
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              variant={countdownRunning ? 'secondary' : 'primary'}
+              onClick={handleCountdownStartPause}
+            >
+              {countdownRunning ? t('⏸ Pause') : t('▶ Start')}
+            </Button>
+          )}
           <Button size="sm" variant="ghost" onClick={handleCountdownReset}>
             {t('🔄 Reset')}
           </Button>
@@ -592,16 +633,16 @@ export default function WorkoutPage() {
           <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-8 text-center" onClick={(e) => e.stopPropagation()}>
             <div className="text-6xl mb-4">⏱️</div>
             <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
-              {t('Rest')}
+              {restTimerFinished ? t("Time's up!") : t('Rest')}
             </h3>
-            <div className="text-5xl font-mono tabular-nums text-emerald-600 dark:text-emerald-400 mb-6">
+            <div className={`text-5xl font-mono tabular-nums mb-6 ${restTimerFinished ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
               {formatRestTime(restTimer.seconds)}
             </div>
             <div className="flex gap-3">
-              <Button variant="secondary" className="flex-1" onClick={handleCancelRestTimer}>
-                {t('Cancel')}
+              <Button variant={restTimerFinished ? 'danger' : 'secondary'} className="flex-1" onClick={handleCancelRestTimer}>
+                {restTimerFinished ? `⏹ ${t('Stop')}` : t('Cancel')}
               </Button>
-              <Button variant="primary" className="flex-1" onClick={() => { setRestTimer(prev => prev ? { ...prev, seconds: prev.seconds + 60 } : null); }}>
+              <Button variant={restTimerFinished ? 'secondary' : 'primary'} className="flex-1" onClick={() => { setRestTimer(prev => prev ? { ...prev, seconds: prev.seconds + 60 } : null); }}>
                 {t('+1 min')}
               </Button>
             </div>

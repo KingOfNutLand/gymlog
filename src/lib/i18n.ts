@@ -232,6 +232,8 @@ const th: Record<string, string> = {
   'Day name, e.g. Monday Chest': 'ชื่อวัน เช่น วันจันทร์ อก',
   'Create & Start': 'สร้างและเริ่ม',
   '⏸ Pause': '⏸ หยุดชั่วคราว',
+  Stop: 'หยุด',
+  "Time's up!": 'หมดเวลา!',
   '▶ Start': '▶ เริ่ม',
   '+ Add Exercise': '+ เพิ่มท่า',
   Finish: 'เสร็จสิ้น',
