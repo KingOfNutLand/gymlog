@@ -437,7 +437,7 @@ export default function WorkoutPage() {
       {/* Countdown Timer */}
       <Card variant="outlined" padding="sm" className="flex flex-wrap items-center gap-3">
         <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-          {t('Countdown')}
+          {t('Rest')}
         </span>
         <input
           type="number"
@@ -447,7 +447,7 @@ export default function WorkoutPage() {
           onChange={(e) => handleCountdownInput('min', e.target.value)}
           disabled={countdownRunning}
           placeholder="45"
-          aria-label={t('Countdown minutes')}
+          aria-label={t('Rest minutes')}
           className="w-16 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-center focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
         />
         <span className="text-sm text-slate-500 dark:text-slate-400">{t('min')}</span>
@@ -459,7 +459,7 @@ export default function WorkoutPage() {
           onChange={(e) => handleCountdownInput('sec', e.target.value)}
           disabled={countdownRunning}
           placeholder="30"
-          aria-label={t('Countdown seconds')}
+          aria-label={t('Rest seconds')}
           className="w-14 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-center focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
         />
         <span className="text-sm text-slate-500 dark:text-slate-400">{t('sec')}</span>
@@ -697,9 +697,6 @@ function ExerciseItem({
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <Button variant="ghost" size="sm" onClick={() => onStartRestTimer(exercise.id, '', 120)}>
-            ⏱️ {t('Rest')}
-          </Button>
           <Button variant="ghost" size="sm" onClick={() => setEditingNotes(exercise.notes || '')}>
             📝
           </Button>
