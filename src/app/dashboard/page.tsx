@@ -9,6 +9,7 @@ import { Button, Card, CardTitle } from '@/components/ui';
 import { formatDistanceToNow } from 'date-fns';
 import { BodyMeasurement } from '@/types';
 import { fmtWt, fromKg } from '@/lib/units';
+import { dateLocale, localeTag, pickName, useLang, useMuscle, useT } from '@/lib/i18n';
 
 interface StatCardProps {
   title: string;
@@ -20,6 +21,7 @@ interface StatCardProps {
 }
 
 function StatCard({ title, value, subtitle, icon, trend, href }: StatCardProps) {
+  const t = useT();
   return (
     <Card variant="outlined" padding="md" className="group h-full hover-lift">
       <div className="flex items-start justify-between gap-3">
@@ -44,7 +46,7 @@ function StatCard({ title, value, subtitle, icon, trend, href }: StatCardProps) 
       </div>
       {href && (
         <Link href={href} className="mt-4 block text-center text-sm font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400">
-          View details →
+          {t('View details →')}
         </Link>
       )}
     </Card>
@@ -97,6 +99,7 @@ function TrendRow({ label, series, unit, className = '', decimals = 1 }: {
   className?: string;
   decimals?: number;
 }) {
+  const t = useT();
   if (series.length === 0) return null;
   const latest = series[series.length - 1].v;
   const delta = Math.round((latest - series[0].v) * 10) / 10;
@@ -113,7 +116,7 @@ function TrendRow({ label, series, unit, className = '', decimals = 1 }: {
         <Sparkline values={series.map((s) => s.v)} className={`flex-1 ${className}`} />
         <span
           className="shrink-0 text-xs text-slate-500 dark:text-slate-400"
-          title="Change since your first measurement"
+          title={t('Change since your first measurement')}
         >
           {delta > 0 ? '↑' : delta < 0 ? '↓' : '→'} {fmtNum(Math.abs(delta), decimals)} {unit}
         </span>
@@ -124,10 +127,11 @@ function TrendRow({ label, series, unit, className = '', decimals = 1 }: {
 
 function EmptyState() {
   const loadSampleData = useStore((s) => s.loadSampleData);
+  const t = useT();
   const [loadingSample, setLoadingSample] = useState(false);
 
   const handleLoadSample = async () => {
-    if (!confirm('Load 8 weeks of sample workout history? This replaces your current workout days.')) return;
+    if (!confirm(t('Load 8 weeks of sample workout history? This replaces your current workout days.'))) return;
     setLoadingSample(true);
     try {
       await loadSampleData();
@@ -140,14 +144,14 @@ function EmptyState() {
     <Card variant="outlined" padding="lg" className="text-center">
       <div className="text-6xl mb-4">🏋️</div>
       <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
-        Welcome to GymLog
+        {t('Welcome to GymLog')}
       </h2>
       <p className="text-slate-600 dark:text-slate-400 mb-6 max-w-md mx-auto">
-        Start logging your first workout to track progress, analyze data, and achieve your muscle-building goals
+        {t('Start logging your first workout to track progress, analyze data, and achieve your muscle-building goals')}
       </p>
       <Link href="/dashboard/workout" className="inline-block">
         <Button size="lg" className="w-full sm:w-auto">
-          Start Workout
+          {t('Start Workout')}
         </Button>
       </Link>
       <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
@@ -156,13 +160,13 @@ function EmptyState() {
           disabled={loadingSample}
           className="text-sm font-medium text-slate-500 underline underline-offset-4 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 disabled:opacity-50"
         >
-          {loadingSample ? 'Loading…' : 'or load sample data'}
+          {loadingSample ? t('Loading…') : t('or load sample data')}
         </button>
         <Link href="/dashboard/exercises" className="text-sm font-medium text-emerald-600 hover:text-emerald-700 dark:text-emerald-400">
-          📚 Browse Exercise Library
+          📚 {t('Browse Exercise Library')}
         </Link>
         <Link href="/dashboard/progress" className="text-sm font-medium text-emerald-600 hover:text-emerald-700 dark:text-emerald-400">
-          📈 View Progress
+          📈 {t('View Progress')}
         </Link>
       </div>
     </Card>
@@ -171,6 +175,8 @@ function EmptyState() {
 
 function LatestWorkout() {
   const { userData } = useStore();
+  const t = useT();
+  const lang = useLang();
   const unit = userData.unit;
   const latestWorkout = userData.workouts[0];
 
@@ -181,9 +187,9 @@ function LatestWorkout() {
   return (
     <Card variant="outlined" padding="md">
       <div className="flex items-start justify-between mb-4">
-        <CardTitle>Latest Workout</CardTitle>
+        <CardTitle>{t('Latest Workout')}</CardTitle>
         <span className="text-sm text-slate-500 dark:text-slate-400">
-          {formatDistanceToNow(date, { addSuffix: true })}
+          {formatDistanceToNow(date, { addSuffix: true, locale: dateLocale(lang) })}
         </span>
       </div>
 
@@ -191,10 +197,10 @@ function LatestWorkout() {
         {latestWorkout.exercises.map((exercise) => (
           <div key={exercise.id} className="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800 last:border-0">
             <div>
-              <p className="font-medium text-slate-900 dark:text-white">{exercise.name.en}</p>
+              <p className="font-medium text-slate-900 dark:text-white">{pickName(exercise.name, lang)}</p>
               <p className="text-sm text-slate-500 dark:text-slate-400">
-                {exercise.sets.filter(s => s.completed).length} sets •{' '}
-                {fmtWt(exercise.sets.reduce((sum, s) => sum + (s.completed ? s.weight * s.reps : 0), 0), unit).toLocaleString()} {unit} volume
+                {exercise.sets.filter(s => s.completed).length} {t('sets')} •{' '}
+                {fmtWt(exercise.sets.reduce((sum, s) => sum + (s.completed ? s.weight * s.reps : 0), 0), unit).toLocaleString()} {unit} {t('Volume')}
               </p>
             </div>
           </div>
@@ -204,12 +210,12 @@ function LatestWorkout() {
       <div className="mt-4 flex gap-2">
         <Link href="/dashboard/workout" className="flex-1">
           <Button variant="ghost" className="w-full">
-            New Workout
+            {t('New Workout')}
           </Button>
         </Link>
         <Link href="/dashboard/progress" className="flex-1">
           <Button variant="secondary" className="w-full">
-            View Details
+            {t('View Details')}
           </Button>
         </Link>
       </div>
@@ -218,16 +224,17 @@ function LatestWorkout() {
 }
 
 function QuickActions() {
+  const t = useT();
   const actions = [
-    { href: '/dashboard/workout', label: 'Start Workout', icon: '🏋️', primary: true },
-    { href: '/dashboard/exercises', label: 'Exercise Library', icon: '📚', primary: false },
-    { href: '/dashboard/progress', label: 'Progress', icon: '📈', primary: false },
-    { href: '/dashboard/settings', label: 'Settings', icon: '⚙️', primary: false },
+    { href: '/dashboard/workout', label: t('Start Workout'), icon: '🏋️', primary: true },
+    { href: '/dashboard/exercises', label: t('Exercise Library'), icon: '📚', primary: false },
+    { href: '/dashboard/progress', label: t('Progress'), icon: '📈', primary: false },
+    { href: '/dashboard/settings', label: t('Settings'), icon: '⚙️', primary: false },
   ];
 
   return (
     <Card variant="outlined" padding="md">
-      <CardTitle className="mb-4">Quick Actions</CardTitle>
+      <CardTitle className="mb-4">{t('Quick Actions')}</CardTitle>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {actions.map((action) => (
           <Link key={action.href} href={action.href}>
@@ -244,10 +251,12 @@ function QuickActions() {
 
 function PersonalRecords() {
   const { userData } = useStore();
+  const t = useT();
+  const lang = useLang();
   const unit = userData.unit;
 
   // Best e1RM (Epley formula), heaviest single, and best set volume per exercise.
-  const prMap = new Map<string, { name: string; heaviest: number; bestVolume: number; e1rm: number }>();
+  const prMap = new Map<string, { name: { th: string; en: string }; heaviest: number; bestVolume: number; e1rm: number }>();
 
   for (const workout of userData.workouts) {
     for (const exercise of workout.exercises) {
@@ -255,7 +264,7 @@ function PersonalRecords() {
         if (!set.completed || set.weight <= 0) continue;
         const e1rm = set.weight * (1 + set.reps / 30);
         const current = prMap.get(exercise.exerciseId) ?? {
-          name: exercise.name.en,
+          name: exercise.name,
           heaviest: 0,
           bestVolume: 0,
           e1rm: 0,
@@ -276,8 +285,8 @@ function PersonalRecords() {
 
   return (
     <Card variant="outlined" padding="md">
-      <CardTitle className="mb-1">Personal Records</CardTitle>
-      <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">Ranked by estimated 1-rep max (Epley)</p>
+      <CardTitle className="mb-1">{t('Personal Records')}</CardTitle>
+      <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">{t('Ranked by estimated 1-rep max (Epley)')}</p>
       <div className="space-y-3">
         {prs.map(([exerciseId, pr], index) => (
           <div key={exerciseId} className="flex items-center justify-between gap-3 py-2 border-b border-slate-100 dark:border-slate-800 last:border-0">
@@ -285,21 +294,21 @@ function PersonalRecords() {
               <span className="w-8 h-8 flex items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 font-bold shrink-0">
                 {index + 1}
               </span>
-              <span className="font-medium text-slate-900 dark:text-white truncate">{pr.name}</span>
+              <span className="font-medium text-slate-900 dark:text-white truncate">{pickName(pr.name, lang)}</span>
             </div>
             <div className="text-right shrink-0">
               <p className="font-semibold text-slate-900 dark:text-white">
                 {fmtWt(pr.e1rm, unit)} {unit} <span className="text-xs font-medium text-slate-400 dark:text-slate-500">e1RM</span>
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Heaviest {fmtWt(pr.heaviest, unit)} {unit} · Vol {fmtWt(pr.bestVolume, unit).toLocaleString()} {unit}
+                {t('Heaviest')} {fmtWt(pr.heaviest, unit)} {unit} · {t('Vol')} {fmtWt(pr.bestVolume, unit).toLocaleString()} {unit}
               </p>
             </div>
           </div>
         ))}
       </div>
       <Link href="/dashboard/progress" className="mt-4 block text-center text-sm font-medium text-emerald-600 hover:text-emerald-700 dark:text-emerald-400">
-        View All Records →
+        {t('View All Records →')}
       </Link>
     </Card>
   );
@@ -308,6 +317,9 @@ function PersonalRecords() {
 export default function DashboardPage() {
   const { userData, refreshData, isWorkoutActive, currentWorkout, repeatLastWorkout, allExercises } = useStore();
   const router = useRouter();
+  const t = useT();
+  const lang = useLang();
+  const muscle = useMuscle();
   const unit = userData.unit;
   const [now] = useState(() => Date.now());
   const lastBackup = useSyncExternalStore<number | null | undefined>(
@@ -415,14 +427,14 @@ export default function DashboardPage() {
       recentDuration,
       priorDuration,
       streak,
-      nextDayName: nextDay?.name.en,
+      nextDayName: nextDay ? pickName(nextDay.name, lang) : undefined,
       totalSets,
       totalVolume,
       totalDuration,
       daily14,
       muscles,
     };
-  }, [userData, now, allExercises]);
+  }, [userData, now, allExercises, lang]);
 
   const measureSeries = useMemo(() => {
     const sorted = [...userData.bodyMeasurements].sort((a, b) => a.date - b.date);
@@ -444,11 +456,12 @@ export default function DashboardPage() {
   }
 
   const lastWorkout = userData.workouts[0];
+  const lastDay = lastWorkout.workoutDayId
+    ? userData.workoutDays.find(d => d.id === lastWorkout.workoutDayId)
+    : undefined;
   const repeatInfo = !isWorkoutActive && lastWorkout && lastWorkout.exercises.length > 0
     ? {
-        name: lastWorkout.workoutDayId
-          ? userData.workoutDays.find(d => d.id === lastWorkout.workoutDayId)?.name.en ?? 'Last workout'
-          : 'Last workout',
+        name: lastDay ? pickName(lastDay.name, lang) : t('Last workout'),
         count: lastWorkout.exercises.length,
         when: lastWorkout.startedAt,
       }
@@ -462,6 +475,8 @@ export default function DashboardPage() {
   const maxDaily = Math.max(...stats.daily14.map(d => d.volume), 0);
   const maxMuscle = stats.muscles[0]?.volume ?? 0;
   const hasMeasurements = measureSeries.weight.length + measureSeries.bodyFat.length + measureSeries.waist.length > 0;
+  const formatWhen = (ts: number) =>
+    formatDistanceToNow(new Date(ts), { addSuffix: true, locale: dateLocale(lang) });
 
   return (
     <div className="space-y-6">
@@ -473,13 +488,13 @@ export default function DashboardPage() {
         >
           <span className="text-xl" aria-hidden>⚠️</span>
           <p className="flex-1 min-w-48 text-sm text-amber-900 dark:text-amber-100">
-            You&apos;ve never exported a backup — your history lives only in this browser.
+            {t("You've never exported a backup — your history lives only in this browser.")}
           </p>
           <Link
             href="/dashboard/settings"
             className="text-sm font-semibold text-amber-800 underline underline-offset-4 dark:text-amber-200"
           >
-            Back up now →
+            {t('Back up now →')}
           </Link>
         </div>
       )}
@@ -497,12 +512,12 @@ export default function DashboardPage() {
               <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
             </span>
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-slate-900 dark:text-white">Workout in progress</p>
+              <p className="font-semibold text-slate-900 dark:text-white">{t('Workout in progress')}</p>
               <p className="text-sm text-slate-500 dark:text-slate-400">
-                Started {formatDistanceToNow(new Date(currentWorkout.startedAt), { addSuffix: true })}
+                {t('Started')} {formatWhen(currentWorkout.startedAt)}
               </p>
             </div>
-            <Button>Resume →</Button>
+            <Button>{t('Resume →')}</Button>
           </Card>
         </Link>
       )}
@@ -515,12 +530,12 @@ export default function DashboardPage() {
               🔁
             </span>
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-slate-900 dark:text-white">Repeat last workout</p>
+              <p className="font-semibold text-slate-900 dark:text-white">{t('Repeat last workout')}</p>
               <p className="text-sm text-slate-500 dark:text-slate-400 truncate">
-                {repeatInfo.name} · {repeatInfo.count} exercises · {formatDistanceToNow(new Date(repeatInfo.when), { addSuffix: true })}
+                {repeatInfo.name} · {t('{n} exercises', { n: repeatInfo.count })} · {formatWhen(repeatInfo.when)}
               </p>
             </div>
-            <Button onClick={handleRepeat}>Start →</Button>
+            <Button onClick={handleRepeat}>{t('Start →')}</Button>
           </div>
         </Card>
       )}
@@ -531,16 +546,16 @@ export default function DashboardPage() {
           <div className="flex items-center gap-2 shrink-0">
             <span className="text-2xl" aria-hidden>🔥</span>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Streak</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">{t('Streak')}</p>
               <p className="text-xl font-extrabold text-slate-900 dark:text-white">
-                {stats.streak} day{stats.streak === 1 ? '' : 's'}
+                {stats.streak === 1 ? t('1 day') : t('{n} days', { n: stats.streak })}
               </p>
             </div>
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between text-sm mb-1.5">
-              <span className="font-medium text-slate-600 dark:text-slate-300">Last 7 days</span>
-              <span className="font-semibold text-emerald-600 dark:text-emerald-400">{stats.recentWorkouts}/3 sessions</span>
+              <span className="font-medium text-slate-600 dark:text-slate-300">{t('Last 7 days')}</span>
+              <span className="font-semibold text-emerald-600 dark:text-emerald-400">{t('{n}/3 sessions', { n: stats.recentWorkouts })}</span>
             </div>
             <div
               className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"
@@ -548,7 +563,7 @@ export default function DashboardPage() {
               aria-valuenow={stats.recentWorkouts}
               aria-valuemin={0}
               aria-valuemax={3}
-              aria-label="Weekly session goal"
+              aria-label={t('Weekly session goal')}
             >
               <div
                 className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all duration-500"
@@ -558,7 +573,7 @@ export default function DashboardPage() {
           </div>
           {stats.nextDayName && (
             <div className="sm:text-right shrink-0">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Next up</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">{t('Next up')}</p>
               <p className="font-semibold text-emerald-600 dark:text-emerald-400">{stats.nextDayName}</p>
             </div>
           )}
@@ -568,35 +583,35 @@ export default function DashboardPage() {
       {/* Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
-          title="Workouts This Week"
+          title={t('Workouts This Week')}
           value={stats.recentWorkouts}
-          subtitle="sessions"
+          subtitle={t('sessions')}
           icon="📅"
-          trend={{ value: stats.recentWorkouts - stats.priorWorkouts, label: 'vs last week' }}
+          trend={{ value: stats.recentWorkouts - stats.priorWorkouts, label: t('vs last week') }}
           href="/dashboard/workout"
         />
         <StatCard
-          title="Total Sets"
+          title={t('Total Sets')}
           value={stats.totalSets.toLocaleString()}
-          subtitle="sets"
+          subtitle={t('sets')}
           icon="🔢"
-          trend={{ value: stats.recentSets - stats.priorSets, label: 'vs last week' }}
+          trend={{ value: stats.recentSets - stats.priorSets, label: t('vs last week') }}
           href="/dashboard/progress"
         />
         <StatCard
-          title="Total Volume"
+          title={t('Total Volume')}
           value={fmtWt(stats.totalVolume, unit).toLocaleString()}
-          subtitle={`${unit}×reps`}
+          subtitle={t('{unit}×reps', { unit })}
           icon="📊"
-          trend={{ value: fmtWt(stats.recentVolume - stats.priorVolume, unit), label: 'vs last week' }}
+          trend={{ value: fmtWt(stats.recentVolume - stats.priorVolume, unit), label: t('vs last week') }}
           href="/dashboard/progress"
         />
         <StatCard
-          title="Total Training Time"
+          title={t('Total Training Time')}
           value={Math.round(stats.totalDuration / 60)}
-          subtitle="hours"
+          subtitle={t('hours')}
           icon="⏱️"
-          trend={{ value: Math.round((stats.recentDuration - stats.priorDuration) / 60), label: 'vs last week' }}
+          trend={{ value: Math.round((stats.recentDuration - stats.priorDuration) / 60), label: t('vs last week') }}
           href="/dashboard/progress"
         />
       </div>
@@ -604,17 +619,17 @@ export default function DashboardPage() {
       {/* Training charts: last 14 days + muscle split */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card variant="outlined" padding="md">
-          <CardTitle className="mb-1">Volume · Last 14 Days</CardTitle>
+          <CardTitle className="mb-1">{t('Volume · Last 14 Days')}</CardTitle>
           <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-            {fmtWt(stats.daily14.reduce((a, d) => a + d.volume, 0), unit).toLocaleString()} {unit} total
+            {fmtWt(stats.daily14.reduce((a, d) => a + d.volume, 0), unit).toLocaleString()} {unit} {t('total')}
           </p>
-          <div className="flex items-end gap-1.5 h-32" role="img" aria-label="Daily workout volume for the last 14 days">
+          <div className="flex items-end gap-1.5 h-32" role="img" aria-label={t('Daily workout volume for the last 14 days')}>
             {stats.daily14.map((d) => (
               <div
                 key={d.key}
                 className="flex-1 rounded-t bg-emerald-500/85 transition-colors hover:bg-emerald-400"
                 style={{ height: `${maxDaily ? Math.max((d.volume / maxDaily) * 100, d.volume > 0 ? 4 : 0) : 0}%` }}
-                title={`${new Date(d.key).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · ${fmtWt(d.volume, unit).toLocaleString()} ${unit}`}
+                title={`${new Date(d.key).toLocaleDateString(localeTag(lang), { month: 'short', day: 'numeric' })} · ${fmtWt(d.volume, unit).toLocaleString()} ${unit}`}
               />
             ))}
           </div>
@@ -631,16 +646,16 @@ export default function DashboardPage() {
         </Card>
 
         <Card variant="outlined" padding="md">
-          <CardTitle className="mb-1">Volume by Muscle · Last 30 Days</CardTitle>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">Primary muscle share</p>
+          <CardTitle className="mb-1">{t('Volume by Muscle · Last 30 Days')}</CardTitle>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">{t('Primary muscle share')}</p>
           {stats.muscles.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">No volume in the last 30 days</p>
+            <p className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">{t('No volume in the last 30 days')}</p>
           ) : (
             <div className="space-y-3">
               {stats.muscles.map((m) => (
                 <div key={m.name}>
                   <div className="mb-1 flex items-center justify-between text-xs">
-                    <span className="font-medium text-slate-700 dark:text-slate-300">{m.name}</span>
+                    <span className="font-medium text-slate-700 dark:text-slate-300">{muscle(m.name)}</span>
                     <span className="text-slate-500 dark:text-slate-400">{fmtWt(m.volume, unit).toLocaleString()} {unit}</span>
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
@@ -665,19 +680,19 @@ export default function DashboardPage() {
         <div className="space-y-6">
           {/* Body trends: weight, body fat, waist with sparklines */}
           <Card variant="outlined" padding="md">
-            <CardTitle className="mb-1">Body Trends</CardTitle>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mb-2">Since your first measurement</p>
+            <CardTitle className="mb-1">{t('Body Trends')}</CardTitle>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mb-2">{t('Since your first measurement')}</p>
             {hasMeasurements ? (
               <div>
-                <TrendRow label="Body Weight" series={measureSeries.weight.map(s => ({ v: fromKg(s.v, unit) }))} unit={unit} className="text-emerald-500" />
-                <TrendRow label="Body Fat" series={measureSeries.bodyFat} unit="%" className="text-blue-500" />
-                <TrendRow label="Waist" series={measureSeries.waist} unit="cm" className="text-purple-500" />
+                <TrendRow label={t('Body Weight')} series={measureSeries.weight.map(s => ({ v: fromKg(s.v, unit) }))} unit={unit} className="text-emerald-500" />
+                <TrendRow label={t('Body Fat')} series={measureSeries.bodyFat} unit="%" className="text-blue-500" />
+                <TrendRow label={t('Waist')} series={measureSeries.waist} unit="cm" className="text-purple-500" />
               </div>
             ) : (
-              <p className="py-4 text-center text-slate-500 dark:text-slate-400">No body measurements yet</p>
+              <p className="py-4 text-center text-slate-500 dark:text-slate-400">{t('No body measurements yet')}</p>
             )}
             <Link href="/dashboard/settings" className="mt-4 block text-center text-sm font-medium text-emerald-600 hover:text-emerald-700 dark:text-emerald-400">
-              Log Measurements →
+              {t('Log Measurements →')}
             </Link>
           </Card>
 

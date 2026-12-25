@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useStore } from '@/lib/store';
 import { Button, Card, CardTitle, Select } from '@/components/ui';
 import { fmtWt, fromKg } from '@/lib/units';
+import { localeTag, pickName, useLang, useT } from '@/lib/i18n';
 
 type TimeRange = 'week' | 'month' | 'quarter' | 'year' | 'all';
 
@@ -32,6 +33,8 @@ const CHART_COLORS: Record<string, string> = {
 
 export default function ProgressPage() {
   const { userData } = useStore();
+  const t = useT();
+  const lang = useLang();
   const unit = userData.unit;
   const [timeRange, setTimeRange] = useState<TimeRange>('month');
   const [selectedExercise, setSelectedExercise] = useState<string>('');
@@ -152,13 +155,13 @@ export default function ProgressPage() {
         <Card variant="outlined" padding="lg" className="text-center">
           <div className="text-6xl mb-4">📈</div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
-            No Progress Data Yet
+            {t('No Progress Data Yet')}
           </h1>
           <p className="text-slate-500 dark:text-slate-400 mb-6">
-            Start logging workouts to see progress charts and analytics
+            {t('Start logging workouts to see progress charts and analytics')}
           </p>
           <Link href="/dashboard/workout">
-            <Button size="lg">Start Workout</Button>
+            <Button size="lg">{t('Start Workout')}</Button>
           </Link>
         </Card>
       </div>
@@ -170,19 +173,19 @@ export default function ProgressPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
-            Progress
+            {t('Progress')}
           </h1>
           <p className="text-slate-500 dark:text-slate-400">
-            Track and analyze your training progress
+            {t('Track and analyze your training progress')}
           </p>
         </div>
         <Select
           options={[
-            { value: 'week', label: '7 Days' },
-            { value: 'month', label: '30 Days' },
-            { value: 'quarter', label: '3 Months' },
-            { value: 'year', label: '1 Year' },
-            { value: 'all', label: 'All Time' },
+            { value: 'week', label: t('7 Days') },
+            { value: 'month', label: t('30 Days') },
+            { value: 'quarter', label: t('3 Months') },
+            { value: 'year', label: t('1 Year') },
+            { value: 'all', label: t('All Time') },
           ]}
           value={timeRange}
           onChange={(e) => setTimeRange(e.target.value as TimeRange)}
@@ -193,22 +196,22 @@ export default function ProgressPage() {
       {/* Summary Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
-          title="Total Workouts"
+          title={t('Total Workouts')}
           value={workouts.length}
           icon="🏋️"
         />
         <StatCard
-          title="Total Sets"
+          title={t('Total Sets')}
           value={workouts.reduce((sum, w) => sum + w.totalSets, 0).toLocaleString()}
           icon="🔢"
         />
         <StatCard
-          title="Total Volume"
+          title={t('Total Volume')}
           value={`${fmtWt(workouts.reduce((sum, w) => sum + w.totalVolume, 0), unit).toLocaleString()} ${unit}`}
           icon="📊"
         />
         <StatCard
-          title="Total Time"
+          title={t('Total Time')}
           value={`${Math.round(workouts.reduce((sum, w) => sum + (w.duration || 0), 0) / 60)}h`}
           icon="⏱️"
         />
@@ -217,7 +220,7 @@ export default function ProgressPage() {
       {/* Volume Chart */}
       <Card variant="outlined" padding="md" className="overflow-hidden">
         <div className="flex items-center justify-between mb-4">
-          <CardTitle>Volume Over Time</CardTitle>
+          <CardTitle>{t('Volume Over Time')}</CardTitle>
         </div>
         <VolumeChart data={volumeData} />
       </Card>
@@ -225,12 +228,12 @@ export default function ProgressPage() {
       {/* Body Measurements */}
       {(weightData.length > 0 || waistData.length > 0) && (
         <Card variant="outlined" padding="md">
-          <CardTitle className="mb-4">Body Measurements</CardTitle>
+          <CardTitle className="mb-4">{t('Body Measurements')}</CardTitle>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {weightData.length > 0 && (
               <MeasurementChart
                 data={weightData}
-                title={`Body Weight (${unit})`}
+                title={t('Body Weight ({unit})', { unit })}
                 unit={unit}
                 color="emerald"
               />
@@ -238,7 +241,7 @@ export default function ProgressPage() {
             {waistData.length > 0 && (
               <MeasurementChart
                 data={waistData}
-                title="Waist (cm)"
+                title={t('Waist (cm)')}
                 unit="cm"
                 color="blue"
               />
@@ -250,12 +253,12 @@ export default function ProgressPage() {
       {/* Exercise Progress */}
       <Card variant="outlined" padding="md">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
-          <CardTitle>Exercise Progress</CardTitle>
+          <CardTitle>{t('Exercise Progress')}</CardTitle>
           {exerciseProgress.length > 0 && (
             <Select
               options={[
-                { value: '', label: 'Select exercise...' },
-                ...exerciseProgress.map(p => ({ value: p.exerciseId, label: p.exerciseName.en }))
+                { value: '', label: t('Select exercise...') },
+                ...exerciseProgress.map(p => ({ value: p.exerciseId, label: pickName(p.exerciseName, lang) }))
               ]}
               value={selectedExercise}
               onChange={(e) => setSelectedExercise(e.target.value)}
@@ -266,7 +269,7 @@ export default function ProgressPage() {
 
         {exerciseProgress.length === 0 ? (
           <p className="text-center text-slate-500 dark:text-slate-400 py-8">
-            No exercise data yet
+            {t('No exercise data yet')}
           </p>
         ) : selectedExerciseData ? (
           <ExerciseDetailChart data={selectedExerciseData} />
@@ -280,8 +283,8 @@ export default function ProgressPage() {
               <div className="col-span-full text-center">
                 <Button variant="ghost" onClick={() => setShowAllExercises(v => !v)}>
                   {showAllExercises
-                    ? 'Show fewer exercises'
-                    : `Show ${exerciseProgress.length - 12} more`}
+                    ? t('Show fewer exercises')
+                    : t('Show {n} more', { n: exerciseProgress.length - 12 })}
                 </Button>
               </div>
             )}
@@ -291,7 +294,7 @@ export default function ProgressPage() {
 
       {/* Personal Records */}
       <Card variant="outlined" padding="md">
-        <CardTitle className="mb-4">Personal Records</CardTitle>
+        <CardTitle className="mb-4">{t('Personal Records')}</CardTitle>
         <PersonalRecordsTable progress={exerciseProgress} />
       </Card>
     </div>
@@ -310,8 +313,10 @@ function StatCard({ title, value, icon }: { title: string; value: string | numbe
 
 function VolumeChart({ data }: { data: VolumeDataPoint[] }) {
   const unit = useStore((s) => s.userData.unit);
+  const t = useT();
+  const lang = useLang();
   if (data.length === 0) {
-    return <p className="text-center text-slate-500 dark:text-slate-400 py-8">No data</p>;
+    return <p className="text-center text-slate-500 dark:text-slate-400 py-8">{t('No data')}</p>;
   }
 
   const maxVolume = Math.max(...data.map(d => d.volume));
@@ -338,7 +343,7 @@ function VolumeChart({ data }: { data: VolumeDataPoint[] }) {
               title={`${fmtWt(point.volume, unit).toLocaleString()} ${unit}`}
             />
             <span className="text-xs text-slate-500 dark:text-slate-400 mt-1 transform -translate-x-1/2 left-1/2 relative whitespace-nowrap">
-              {new Date(point.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+              {new Date(point.date).toLocaleDateString(localeTag(lang), { month: 'short', day: 'numeric' })}
             </span>
           </div>
         ))}
@@ -346,8 +351,8 @@ function VolumeChart({ data }: { data: VolumeDataPoint[] }) {
 
       {/* Legend */}
       <div className="absolute bottom-0 left-16 right-4 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-        <span>Volume ({unit})</span>
-        <span>Sessions</span>
+        <span>{t('Volume ({unit})', { unit })}</span>
+        <span>{t('Sessions')}</span>
       </div>
     </div>
   );
@@ -411,27 +416,29 @@ function MeasurementChart({ data, title, unit, color }: {
 
 function ExerciseDetailChart({ data }: { data: ExerciseProgress }) {
   const unit = useStore((s) => s.userData.unit);
+  const t = useT();
+  const lang = useLang();
   return (
     <div className="space-y-6">
       {/* Summary */}
       <div className="grid grid-cols-3 gap-4">
         <div className="text-center p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/20">
-          <p className="text-sm text-slate-500 dark:text-slate-400">Max Weight</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{t('Max Weight')}</p>
           <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{fmtWt(data.maxWeight, unit)} {unit}</p>
         </div>
         <div className="text-center p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20">
-          <p className="text-sm text-slate-500 dark:text-slate-400">Max Volume</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{t('Max Volume')}</p>
           <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{fmtWt(data.maxVolume, unit).toLocaleString()}</p>
         </div>
         <div className="text-center p-4 rounded-xl bg-purple-50 dark:bg-purple-900/20">
-          <p className="text-sm text-slate-500 dark:text-slate-400">Max Reps</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{t('Max Reps')}</p>
           <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{data.maxReps}</p>
         </div>
       </div>
 
       {/* Weight Progress Chart */}
       <div>
-        <h4 className="font-medium text-slate-900 dark:text-white mb-3">Weight Over Time</h4>
+        <h4 className="font-medium text-slate-900 dark:text-white mb-3">{t('Weight Over Time')}</h4>
         <ProgressLineChart
           data={data.data.map(d => ({ date: d.date, value: fromKg(d.weight, unit) }))}
           color="emerald"
@@ -440,7 +447,7 @@ function ExerciseDetailChart({ data }: { data: ExerciseProgress }) {
 
       {/* Volume Progress Chart */}
       <div>
-        <h4 className="font-medium text-slate-900 dark:text-white mb-3">Volume Over Time</h4>
+        <h4 className="font-medium text-slate-900 dark:text-white mb-3">{t('Volume Over Time')}</h4>
         <ProgressLineChart
           data={data.data.map(d => ({ date: d.date, value: fromKg(d.volume, unit) }))}
           color="blue"
@@ -449,22 +456,22 @@ function ExerciseDetailChart({ data }: { data: ExerciseProgress }) {
 
       {/* Recent Sets Table */}
       <div>
-        <h4 className="font-medium text-slate-900 dark:text-white mb-3">Recent Sets</h4>
+        <h4 className="font-medium text-slate-900 dark:text-white mb-3">{t('Recent Sets')}</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
-                <th className="pb-2">Date</th>
-                <th className="pb-2 text-center">Weight</th>
-                <th className="pb-2 text-center">Reps</th>
-                <th className="pb-2 text-center">Volume</th>
+                <th className="pb-2">{t('Date')}</th>
+                <th className="pb-2 text-center">{t('Weight')}</th>
+                <th className="pb-2 text-center">{t('Reps')}</th>
+                <th className="pb-2 text-center">{t('Volume')}</th>
                 <th className="pb-2 text-center">RPE</th>
               </tr>
             </thead>
             <tbody>
               {data.data.slice(-10).reverse().map((set, i) => (
                 <tr key={i} className="border-b border-slate-100 dark:border-slate-800">
-                  <td className="py-2">{new Date(set.date).toLocaleDateString('en-US')}</td>
+                  <td className="py-2">{new Date(set.date).toLocaleDateString(localeTag(lang))}</td>
                   <td className="py-2 text-center font-mono">{fmtWt(set.weight, unit)} {unit}</td>
                   <td className="py-2 text-center font-mono">{set.reps}</td>
                   <td className="py-2 text-center font-mono font-semibold text-emerald-600 dark:text-emerald-400">{fmtWt(set.volume, unit).toLocaleString()}</td>
@@ -480,8 +487,9 @@ function ExerciseDetailChart({ data }: { data: ExerciseProgress }) {
 }
 
 function ProgressLineChart({ data, color }: { data: { date: number; value: number }[]; color: string }) {
+  const t = useT();
   if (data.length < 2) {
-    return <p className="text-center text-slate-500 dark:text-slate-400 py-8 h-48">Need more data points</p>;
+    return <p className="text-center text-slate-500 dark:text-slate-400 py-8 h-48">{t('Need more data points')}</p>;
   }
 
   const maxVal = Math.max(...data.map(d => d.value));
@@ -527,6 +535,8 @@ function ProgressLineChart({ data, color }: { data: { date: number; value: numbe
 
 function ExerciseSummaryCard({ prog, onClick }: { prog: ExerciseProgress; onClick: () => void }) {
   const unit = useStore((s) => s.userData.unit);
+  const t = useT();
+  const lang = useLang();
   const latestSession = prog.data[prog.data.length - 1];
   const firstSession = prog.data[0];
   const weightChange = latestSession.weight - firstSession.weight;
@@ -539,9 +549,12 @@ function ExerciseSummaryCard({ prog, onClick }: { prog: ExerciseProgress; onClic
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
-          <h4 className="font-semibold text-slate-900 dark:text-white truncate">{prog.exerciseName.en}</h4>
+          <h4 className="font-semibold text-slate-900 dark:text-white truncate">{pickName(prog.exerciseName, lang)}</h4>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            {prog.data.length} sets over {new Set(prog.data.map(d => new Date(d.date).toDateString())).size} days
+            {t('{n} sets over {d} days', {
+              n: prog.data.length,
+              d: new Set(prog.data.map(d => new Date(d.date).toDateString())).size,
+            })}
           </p>
         </div>
         <span className="text-2xl">📈</span>
@@ -550,11 +563,11 @@ function ExerciseSummaryCard({ prog, onClick }: { prog: ExerciseProgress; onClic
       <div className="mt-4 grid grid-cols-2 gap-4 text-center">
         <div className="p-3 rounded-lg bg-slate-100 dark:bg-slate-800">
           <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{fmtWt(prog.maxWeight, unit)} {unit}</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Max Weight</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{t('Max Weight')}</p>
         </div>
         <div className="p-3 rounded-lg bg-slate-100 dark:bg-slate-800">
           <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{fmtWt(prog.maxVolume, unit).toLocaleString()}</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Max Volume</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{t('Max Volume')}</p>
         </div>
       </div>
 
@@ -563,7 +576,7 @@ function ExerciseSummaryCard({ prog, onClick }: { prog: ExerciseProgress; onClic
           {weightChange >= 0 ? '↑' : '↓'} {fmtWt(Math.abs(weightChange), unit)} {unit}
         </span>
         <span className={volumeChange >= 0 ? 'text-emerald-600' : 'text-red-600'}>
-          {volumeChange >= 0 ? '↑' : '↓'} {fmtWt(Math.abs(volumeChange), unit)} vol
+          {volumeChange >= 0 ? '↑' : '↓'} {fmtWt(Math.abs(volumeChange), unit)} {t('vol')}
         </span>
       </div>
     </button>
@@ -572,6 +585,8 @@ function ExerciseSummaryCard({ prog, onClick }: { prog: ExerciseProgress; onClic
 
 function PersonalRecordsTable({ progress }: { progress: ExerciseProgress[] }) {
   const unit = useStore((s) => s.userData.unit);
+  const t = useT();
+  const lang = useLang();
   const prs = progress
     .filter(p => p.data.length > 0)
     .map(p => {
@@ -583,7 +598,7 @@ function PersonalRecordsTable({ progress }: { progress: ExerciseProgress[] }) {
     .sort((a, b) => b.maxWeightSet.weight - a.maxWeightSet.weight);
 
   if (prs.length === 0) {
-    return <p className="text-center text-slate-500 dark:text-slate-400 py-8">No records yet</p>;
+    return <p className="text-center text-slate-500 dark:text-slate-400 py-8">{t('No records yet')}</p>;
   }
 
   return (
@@ -592,18 +607,18 @@ function PersonalRecordsTable({ progress }: { progress: ExerciseProgress[] }) {
         <thead>
           <tr className="text-left text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
             <th className="pb-2 pr-4">#</th>
-            <th className="pb-2 pr-4">Exercise</th>
-            <th className="pb-2 pr-4 text-center">Max Weight</th>
-            <th className="pb-2 pr-4 text-center">Max Volume</th>
-            <th className="pb-2 pr-4 text-center">Max Reps</th>
-            <th className="pb-2 text-center">Date</th>
+            <th className="pb-2 pr-4">{t('Exercise')}</th>
+            <th className="pb-2 pr-4 text-center">{t('Max Weight')}</th>
+            <th className="pb-2 pr-4 text-center">{t('Max Volume')}</th>
+            <th className="pb-2 pr-4 text-center">{t('Max Reps')}</th>
+            <th className="pb-2 text-center">{t('Date')}</th>
           </tr>
         </thead>
         <tbody>
           {prs.slice(0, 20).map((pr, index) => (
             <tr key={pr.exerciseId} className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
               <td className="py-3 font-medium text-slate-500 dark:text-slate-400">{index + 1}</td>
-              <td className="py-3 font-medium text-slate-900 dark:text-white">{pr.exerciseName.en}</td>
+              <td className="py-3 font-medium text-slate-900 dark:text-white">{pickName(pr.exerciseName, lang)}</td>
               <td className="py-3 text-center font-mono font-semibold text-emerald-600 dark:text-emerald-400">
                 {fmtWt(pr.maxWeightSet.weight, unit)} {unit} × {pr.maxWeightSet.reps}
               </td>
@@ -614,7 +629,7 @@ function PersonalRecordsTable({ progress }: { progress: ExerciseProgress[] }) {
                 {pr.maxRepsSet.reps} @ {fmtWt(pr.maxRepsSet.weight, unit)} {unit}
               </td>
               <td className="py-3 text-center text-slate-500 dark:text-slate-400">
-                {new Date(pr.maxWeightSet.date).toLocaleDateString('en-US')}
+                {new Date(pr.maxWeightSet.date).toLocaleDateString(localeTag(lang))}
               </td>
             </tr>
           ))}

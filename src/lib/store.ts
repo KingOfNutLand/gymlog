@@ -15,6 +15,7 @@ interface StoreState {
   workoutLastResumeAt: number | null;
   setTheme: (theme: UserData['theme']) => void;
   setUnit: (unit: UserData['unit']) => void;
+  setLanguage: (language: UserData['language']) => void;
   repeatLastWorkout: () => void;
   loadSampleData: () => Promise<void>;
   startWorkout: (workoutDayId?: string) => void;
@@ -98,6 +99,12 @@ export const useStore = create<StoreState>()(
 
       setUnit: (unit) => set((state) => {
         const newUserData = { ...state.userData, unit };
+        saveUserData(newUserData);
+        return { userData: newUserData };
+      }),
+
+      setLanguage: (language) => set((state) => {
+        const newUserData = { ...state.userData, language };
         saveUserData(newUserData);
         return { userData: newUserData };
       }),
@@ -480,8 +487,7 @@ export const useStore = create<StoreState>()(
           userData: {
             ...currentState.userData,
             ...userData,
-            // UI is English-only; ignore any persisted Thai preference.
-            language: 'en',
+            language: userData?.language === 'th' ? 'th' : 'en',
             unit: userData?.unit ?? 'kg',
             workouts: userData?.workouts ?? [],
             workoutDays: userData?.workoutDays ?? [],

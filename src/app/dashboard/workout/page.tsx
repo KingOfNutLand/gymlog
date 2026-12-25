@@ -6,6 +6,7 @@ import { fmtWt, toKg } from '@/lib/units';
 import { useStore } from '@/lib/store';
 import { Button, Card, CardTitle, Input, Select } from '@/components/ui';
 import { WorkoutDay, WorkoutExercise, WorkoutSet } from '@/types';
+import { localeTag, pickName, useLang, useMuscle, useT } from '@/lib/i18n';
 
 // "Time's up" alert: louder 3-beep chime + vibration (Android; iOS ignores vibrate).
 function notifyTimeUp() {
@@ -43,6 +44,9 @@ function notifyTimeUp() {
 
 export default function WorkoutPage() {
   const router = useRouter();
+  const t = useT();
+  const lang = useLang();
+  const muscle = useMuscle();
   const { 
     userData, 
     currentWorkout, 
@@ -86,6 +90,7 @@ export default function WorkoutPage() {
   // Filter exercises from allExercises (includes custom)
   const filteredExercises = allExercises.filter(ex => 
     ex.name.en.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    ex.name.th.toLowerCase().includes(searchQuery.toLowerCase()) ||
     ex.primaryMuscles.some(m => m.toLowerCase().includes(searchQuery.toLowerCase()))
   ).filter(ex => !selectedMuscle || ex.primaryMuscles.includes(selectedMuscle) || ex.secondaryMuscles.includes(selectedMuscle));
 
@@ -147,10 +152,10 @@ export default function WorkoutPage() {
         <div className="text-center py-12">
           <div className="text-6xl mb-4">🏋️</div>
           <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">
-            Start New Workout
+            {t('Start New Workout')}
           </h1>
           <p className="text-slate-500 dark:text-slate-400 mb-8 max-w-md mx-auto">
-            Select exercises, log sets, and track your progress
+            {t('Select exercises, log sets, and track your progress')}
           </p>
           <div className="flex gap-2">
             <Button 
@@ -158,19 +163,19 @@ export default function WorkoutPage() {
               onClick={() => { setSelectedDayId(null); setShowDayModal(true); }}
               className="w-full sm:w-auto text-lg px-8 py-4"
             >
-              Start Workout
+              {t('Start Workout')}
             </Button>
           </div>
           <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">
-            Select or create a workout day before starting
+            {t('Select or create a workout day before starting')}
           </p>
         </div>
 
         <Card variant="outlined" padding="md">
-          <CardTitle className="mb-4">Previous Workouts</CardTitle>
+          <CardTitle className="mb-4">{t('Previous Workouts')}</CardTitle>
           {userData.workouts.length === 0 ? (
             <p className="text-center text-slate-500 dark:text-slate-400 py-8">
-              No workout history yet
+              {t('No workout history yet')}
             </p>
           ) : (
             <div className="space-y-3 max-h-96 overflow-y-auto">
@@ -183,19 +188,19 @@ export default function WorkoutPage() {
                     onClick={() => router.push(`/dashboard/workout/${workout.id}`)}>
                     <div>
                       <p className="font-medium text-slate-900 dark:text-white">
-                        {new Date(workout.startedAt).toLocaleDateString(undefined, { 
+                        {new Date(workout.startedAt).toLocaleDateString(localeTag(lang), { 
                           weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' 
                         })}
                       </p>
                       <p className="text-sm text-slate-500 dark:text-slate-400">
-                        {day && <span className="font-medium text-emerald-600 dark:text-emerald-400">{day.name.en} • </span>}
-                        {workout.exercises.length} exercises • 
-                        {workout.totalSets} sets • 
-                        {workout.duration} min
+                        {day && <span className="font-medium text-emerald-600 dark:text-emerald-400">{pickName(day.name, lang)} • </span>}
+                        {t('{n} exercises', { n: workout.exercises.length })} • 
+                        {t('{n} sets', { n: workout.totalSets })} • 
+                        {workout.duration} {t('min')}
                       </p>
                     </div>
                     <span className="text-sm text-emerald-600 dark:text-emerald-400 font-medium">
-                      {fmtWt(workout.totalVolume, unit).toLocaleString()} vol
+                      {fmtWt(workout.totalVolume, unit).toLocaleString()} {t('vol')}
                     </span>
                   </div>
                 );
@@ -209,7 +214,7 @@ export default function WorkoutPage() {
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => setShowDayModal(false)}>
             <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6" onClick={(e) => e.stopPropagation()}>
               <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4">
-                Select Workout Day
+                {t('Select Workout Day')}
               </h2>
               <div className="space-y-3 mb-6">
                 {workoutDays.map((day: WorkoutDay) => (
@@ -230,7 +235,7 @@ export default function WorkoutPage() {
                     >
                       <div className="flex items-center justify-between">
                         <span className={`font-medium truncate ${selectedDayId === day.id ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}`}>
-                          {day.name.en}
+                          {pickName(day.name, lang)}
                         </span>
                         <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: day.color }}></span>
                       </div>
@@ -238,8 +243,8 @@ export default function WorkoutPage() {
                     <button
                       onClick={() => deleteWorkoutDay(day.id)}
                       className="p-3 text-slate-400 hover:text-red-500 dark:hover:text-red-400"
-                      aria-label={`Delete ${day.name.en}`}
-                      title="Delete workout day"
+                      aria-label={t('Delete {name}', { name: pickName(day.name, lang) })}
+                      title={t('Delete workout day')}
                     >
                       🗑️
                     </button>
@@ -247,7 +252,7 @@ export default function WorkoutPage() {
                 ))}
                 {workoutDays.length === 0 && (
                   <p className="text-sm text-slate-500 dark:text-slate-400 text-center">
-                    No workout days yet
+                    {t('No workout days yet')}
                   </p>
                 )}
               </div>
@@ -255,12 +260,12 @@ export default function WorkoutPage() {
                 <Input
                   value={newDayName}
                   onChange={(e) => setNewDayName(e.target.value)}
-                  placeholder="Day name, e.g. Monday Chest"
+                  placeholder={t('Day name, e.g. Monday Chest')}
                   className="mb-3"
                 />
                 <div className="flex gap-2">
                   <Button variant="ghost" size="sm" onClick={() => setShowDayModal(false)}>
-                    Cancel
+                    {t('Cancel')}
                   </Button>
                   <Button size="sm" disabled={!newDayName.trim()} onClick={async () => {
                     const name = newDayName.trim();
@@ -272,7 +277,7 @@ export default function WorkoutPage() {
                     // Start the workout after creating the day
                     startWorkout(day.id);
                   }}>
-                    Create & Start
+                    {t('Create & Start')}
                   </Button>
                 </div>
               </div>
@@ -364,32 +369,32 @@ export default function WorkoutPage() {
             variant={workoutTimerRunning ? 'secondary' : 'primary'}
             onClick={toggleWorkoutTimer}
           >
-            {workoutTimerRunning ? '⏸ Pause' : '▶ Start'}
+            {workoutTimerRunning ? t('⏸ Pause') : t('▶ Start')}
           </Button>
           <div className="hidden sm:block border-l border-slate-200 dark:border-slate-700 pl-4">
-            <p className="text-sm text-slate-500 dark:text-slate-400">Duration</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{t('Duration')}</p>
             {activeDay && (
-              <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">{activeDay.name.en}</p>
+              <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">{pickName(activeDay.name, lang)}</p>
             )}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-4 text-sm">
           <span className="flex items-center gap-1 text-slate-600 dark:text-slate-400">
-            <span>🏋️</span> {currentWorkout.exercises.length} exercises
+            <span>🏋️</span> {t('{n} exercises', { n: currentWorkout.exercises.length })}
           </span>
           <span className="flex items-center gap-1 text-slate-600 dark:text-slate-400">
-            <span>🔢</span> {totalSets} sets
+            <span>🔢</span> {t('{n} sets', { n: totalSets })}
           </span>
           <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-            <span>📊</span> {fmtWt(totalVolume, unit).toLocaleString()} vol
+            <span>📊</span> {fmtWt(totalVolume, unit).toLocaleString()} {t('vol')}
           </span>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={() => setShowExerciseModal(true)}>
-            + Add Exercise
+            {t('+ Add Exercise')}
           </Button>
           <Button variant="ghost" onClick={handleEndWorkout}>
-            Finish
+            {t('Finish')}
           </Button>
         </div>
       </div>
@@ -397,7 +402,7 @@ export default function WorkoutPage() {
       {/* Countdown Timer */}
       <Card variant="outlined" padding="sm" className="flex flex-wrap items-center gap-3">
         <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-          Countdown
+          {t('Countdown')}
         </span>
         <input
           type="number"
@@ -407,10 +412,10 @@ export default function WorkoutPage() {
           onChange={(e) => handleCountdownInput('min', e.target.value)}
           disabled={countdownRunning}
           placeholder="45"
-          aria-label="Countdown minutes"
+          aria-label={t('Countdown minutes')}
           className="w-16 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-center focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
         />
-        <span className="text-sm text-slate-500 dark:text-slate-400">min</span>
+        <span className="text-sm text-slate-500 dark:text-slate-400">{t('min')}</span>
         <input
           type="number"
           min={0}
@@ -419,10 +424,10 @@ export default function WorkoutPage() {
           onChange={(e) => handleCountdownInput('sec', e.target.value)}
           disabled={countdownRunning}
           placeholder="30"
-          aria-label="Countdown seconds"
+          aria-label={t('Countdown seconds')}
           className="w-14 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-center focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
         />
-        <span className="text-sm text-slate-500 dark:text-slate-400">sec</span>
+        <span className="text-sm text-slate-500 dark:text-slate-400">{t('sec')}</span>
         <span
           className={`text-2xl font-mono font-bold tabular-nums ${countdownRunning ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}`}
         >
@@ -434,10 +439,10 @@ export default function WorkoutPage() {
             variant={countdownRunning ? 'secondary' : 'primary'}
             onClick={handleCountdownStartPause}
           >
-            {countdownRunning ? '⏸ Pause' : '▶ Start'}
+            {countdownRunning ? t('⏸ Pause') : t('▶ Start')}
           </Button>
           <Button size="sm" variant="ghost" onClick={handleCountdownReset}>
-            🔄 Reset
+            {t('🔄 Reset')}
           </Button>
         </div>
       </Card>
@@ -445,13 +450,13 @@ export default function WorkoutPage() {
       {/* Workout Notes */}
       <Card variant="outlined" padding="md">
         <div className="flex items-center justify-between">
-          <CardTitle className="mb-0">Workout Notes</CardTitle>
+          <CardTitle className="mb-0">{t('Workout Notes')}</CardTitle>
           <Button 
             variant="ghost" 
             size="sm" 
             onClick={() => setEditingNotes(currentWorkout.notes || '')}
           >
-            Edit
+            {t('Edit')}
           </Button>
         </div>
         {(currentWorkout.notes || editingNotes !== null) && (
@@ -465,14 +470,14 @@ export default function WorkoutPage() {
                   onBlur={() => { if (editingNotes !== null) { setWorkoutNotes(editingNotes); setEditingNotes(null); } }}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); notesInputRef.current?.blur(); } }}
                   className="flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none min-h-[80px]"
-                  placeholder="Add notes..."
+                  placeholder={t('Add notes...')}
                   autoFocus
                 />
                 <Button size="sm" onClick={() => { setWorkoutNotes(editingNotes); setEditingNotes(null); }}>
-                  Save
+                  {t('Save')}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setEditingNotes(null)}>
-                  Cancel
+                  {t('Cancel')}
                 </Button>
               </div>
             ) : (
@@ -487,13 +492,13 @@ export default function WorkoutPage() {
         <Card variant="outlined" padding="lg" className="text-center">
           <div className="text-4xl mb-4">📝</div>
           <h3 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">
-            No exercises yet
+            {t('No exercises yet')}
           </h3>
           <p className="text-slate-500 dark:text-slate-400 mb-4">
-            Click “Add Exercise” to start logging
+            {t('Click “Add Exercise” to start logging')}
           </p>
           <Button onClick={() => setShowExerciseModal(true)} size="lg">
-            + Add Exercise
+            {t('+ Add Exercise')}
           </Button>
         </Card>
       ) : (
@@ -520,7 +525,7 @@ export default function WorkoutPage() {
           <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[80vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700 sticky top-0 bg-white dark:bg-slate-900 rounded-t-2xl">
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                Select Exercise
+                {t('Select Exercise')}
               </h2>
               <button onClick={() => setShowExerciseModal(false)} className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -532,13 +537,13 @@ export default function WorkoutPage() {
             <div className="p-4 border-b border-slate-200 dark:border-slate-700 sticky top-14 bg-white dark:bg-slate-900 z-10">
               <div className="flex flex-col sm:flex-row gap-3">
                 <Input
-                  placeholder="Search..."
+                  placeholder={t('Search...')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="flex-1"
                 />
                 <Select
-                  options={[{ value: '', label: 'All' }, ...muscleGroups.map(m => ({ value: m, label: m }))]}
+                  options={[{ value: '', label: t('All') }, ...muscleGroups.map(m => ({ value: m, label: muscle(m) }))]}
                   value={selectedMuscle}
                   onChange={(e) => setSelectedMuscle(e.target.value)}
                   className="w-full sm:w-40"
@@ -549,7 +554,7 @@ export default function WorkoutPage() {
             <div className="flex-1 overflow-y-auto p-4">
               {filteredExercises.length === 0 ? (
                 <div className="text-center py-12 text-slate-500 dark:text-slate-400">
-                  No exercises match your search
+                  {t('No exercises match your search')}
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -561,11 +566,11 @@ export default function WorkoutPage() {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <p className="font-medium text-slate-900 dark:text-white">{ex.name.en}</p>
+                          <p className="font-medium text-slate-900 dark:text-white">{pickName(ex.name, lang)}</p>
                           <div className="flex flex-wrap gap-1 mt-2">
                             {ex.primaryMuscles.slice(0, 3).map((m) => (
                               <span key={m} className="px-2 py-0.5 rounded text-xs bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">
-                                {m}
+                                {muscle(m)}
                               </span>
                             ))}
                           </div>
@@ -587,17 +592,17 @@ export default function WorkoutPage() {
           <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-8 text-center" onClick={(e) => e.stopPropagation()}>
             <div className="text-6xl mb-4">⏱️</div>
             <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
-              Rest
+              {t('Rest')}
             </h3>
             <div className="text-5xl font-mono tabular-nums text-emerald-600 dark:text-emerald-400 mb-6">
               {formatRestTime(restTimer.seconds)}
             </div>
             <div className="flex gap-3">
               <Button variant="secondary" className="flex-1" onClick={handleCancelRestTimer}>
-                Cancel
+                {t('Cancel')}
               </Button>
               <Button variant="primary" className="flex-1" onClick={() => { setRestTimer(prev => prev ? { ...prev, seconds: prev.seconds + 60 } : null); }}>
-                +1 min
+                {t('+1 min')}
               </Button>
             </div>
           </div>
@@ -627,6 +632,8 @@ function ExerciseItem({
   onSetNotes: (notes: string) => void;
 }) {
   const unit = useStore((s) => s.userData.unit);
+  const t = useT();
+  const lang = useLang();
   const completedSets = exercise.sets.filter(s => s.completed).length;
   const totalVolume = exercise.sets.filter(s => s.completed).reduce((sum, s) => sum + s.weight * s.reps, 0);
   const [editingNotes, setEditingNotes] = useState<string | null>(null);
@@ -641,22 +648,22 @@ function ExerciseItem({
             {exerciseIndex + 1}
           </span>
           <div className="min-w-0">
-            <h3 className="font-semibold text-slate-900 dark:text-white truncate">{exercise.name.en}</h3>
+            <h3 className="font-semibold text-slate-900 dark:text-white truncate">{pickName(exercise.name, lang)}</h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-2">
-              <span>{completedSets}/{exercise.sets.length} sets</span>
-              {totalVolume > 0 && <span className="text-emerald-600 dark:text-emerald-400 font-medium">• {fmtWt(totalVolume, unit).toLocaleString()} vol</span>}
+              <span>{t('{done}/{total} sets', { done: completedSets, total: exercise.sets.length })}</span>
+              {totalVolume > 0 && <span className="text-emerald-600 dark:text-emerald-400 font-medium">• {fmtWt(totalVolume, unit).toLocaleString()} {t('vol')}</span>}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <Button variant="ghost" size="sm" onClick={() => onStartRestTimer(exercise.id, '', 120)}>
-            ⏱️ Rest
+            ⏱️ {t('Rest')}
           </Button>
           <Button variant="ghost" size="sm" onClick={() => setEditingNotes(exercise.notes || '')}>
             📝
           </Button>
           <Button variant="ghost" size="sm" onClick={() => onAddSet(exercise.id)}>
-            + Set
+            {t('+ Set')}
           </Button>
           <Button variant="danger" size="sm" onClick={() => onRemoveExercise(exercise.id)}>
             🗑️
@@ -681,7 +688,7 @@ function ExerciseItem({
 
       {/* Add Set Button */}
       <Button variant="secondary" size="sm" className="w-full" onClick={() => onAddSet(exercise.id)}>
-        + Add Set
+        {t('+ Add Set')}
       </Button>
 
       {/* Exercise Notes */}
@@ -696,14 +703,14 @@ function ExerciseItem({
                 onBlur={() => { if (editingNotes !== null) { onSetNotes(editingNotes); setEditingNotes(null); } }}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); notesInputRef.current?.blur(); } }}
                 className="flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none min-h-[60px]"
-                placeholder="Exercise notes..."
+                placeholder={t('Exercise notes...')}
                 autoFocus
               />
               <Button size="sm" onClick={() => { onSetNotes(editingNotes); setEditingNotes(null); }}>
-                Save
+                {t('Save')}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setEditingNotes(null)}>
-                Cancel
+                {t('Cancel')}
               </Button>
             </div>
           ) : (
@@ -737,6 +744,7 @@ function SetRow({
   const [rpe, setRpe] = useState(set.rpe || '');
   const [completed, setCompleted] = useState(set.completed);
   const unit = useStore((s) => s.userData.unit);
+  const t = useT();
 
   const handleChange = (field: 'reps' | 'weight' | 'rpe' | 'completed', value: number | string | boolean) => {
     const updates: Partial<WorkoutSet> = { [field]: value };
@@ -763,14 +771,14 @@ function SetRow({
             className="w-5 h-5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
           />
           <span className={`text-sm font-medium ${completed ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`}>
-            Done
+            {t('Done')}
           </span>
         </label>
       </div>
 
       <div className="flex flex-wrap items-center gap-3 flex-1">
         <div className="w-20">
-          <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Reps</label>
+          <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">{t('Reps')}</label>
           <input
             type="number"
             min="1"
@@ -782,7 +790,7 @@ function SetRow({
         </div>
         
         <div className="w-24">
-          <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Weight ({unit})</label>
+          <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">{t('Weight ({unit})', { unit })}</label>
           <input
             type="number"
             min="0"
@@ -808,7 +816,7 @@ function SetRow({
         </div>
 
         <div className="w-24">
-          <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Volume</label>
+          <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">{t('Volume')}</label>
           <div className="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-center text-sm font-mono text-emerald-600 dark:text-emerald-400 border border-slate-200 dark:border-slate-700">
             {completed && weight > 0 ? fmtWt(weight * reps, unit).toLocaleString() : '–'}
           </div>

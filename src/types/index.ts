@@ -69,8 +69,8 @@ export interface UserData {
   workoutDays: WorkoutDay[];
   customExercises: Exercise[];
   bodyMeasurements: BodyMeasurement[];
-  /** Always 'en'; kept for backup-file compatibility with older exports. */
-  language: 'en';
+  /** UI language. */
+  language: 'en' | 'th';
   theme: 'light' | 'dark' | 'system';
   /** Display unit for weights; stored values are always kg. */
   unit: 'kg' | 'lb';

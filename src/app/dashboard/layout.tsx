@@ -35,7 +35,8 @@ export default function DashboardLayout({
         root.removeAttribute('data-theme');
       }
     }
-  }, [userData.theme, refreshData]);
+    document.documentElement.lang = userData.language;
+  }, [userData.theme, userData.language, refreshData]);
 
   return (
     <div className="min-h-screen">

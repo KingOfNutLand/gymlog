@@ -3,23 +3,18 @@
 import { useState, useMemo } from 'react';
 import { muscleGroups, equipmentList } from '@/lib/exercises';
 import { useStore } from '@/lib/store';
+import { useEquip, useLang, useMuscle, useT, pickName } from '@/lib/i18n';
 import { Button, Card, CardTitle, Input, Select } from '@/components/ui';
 import { Exercise } from '@/types';
-
-const muscleGroupOptions = [
-  { value: '', label: 'All' },
-  ...muscleGroups.map(m => ({ value: m, label: m })),
-];
-
-const equipmentOptions = [
-  { value: '', label: 'All' },
-  ...equipmentList.map(e => ({ value: e, label: e })),
-];
 
 const unique = (arr: string[]) => [...new Set(arr)];
 
 export default function ExercisesPage() {
   const { userData, allExercises, addCustomExercise, updateCustomExercise, deleteCustomExercise, refreshData } = useStore();
+  const t = useT();
+  const lang = useLang();
+  const muscle = useMuscle();
+  const equip = useEquip();
   const [search, setSearch] = useState('');
   const [muscleFilter, setMuscleFilter] = useState('');
   const [equipmentFilter, setEquipmentFilter] = useState('');
@@ -34,6 +29,18 @@ export default function ExercisesPage() {
     metValue: 3,
   });
 
+  const muscleGroupOptions = useMemo(
+    () => [{ value: '', label: t('All') }, ...muscleGroups.map(m => ({ value: m, label: muscle(m) }))],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lang],
+  );
+
+  const equipmentOptions = useMemo(
+    () => [{ value: '', label: t('All') }, ...equipmentList.map(e => ({ value: e, label: equip(e) }))],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lang],
+  );
+
   const allExercisesList = useMemo(() => [...allExercises], [allExercises]);
 
   const filteredExercises = useMemo(() => {
@@ -43,6 +50,7 @@ export default function ExercisesPage() {
       const lower = search.toLowerCase();
       result = result.filter(e =>
         e.name.en.toLowerCase().includes(lower) ||
+        e.name.th.toLowerCase().includes(lower) ||
         e.primaryMuscles.some(m => m.toLowerCase().includes(lower)) ||
         e.secondaryMuscles.some(m => m.toLowerCase().includes(lower)) ||
         e.equipment.some(eq => eq.toLowerCase().includes(lower))
@@ -119,11 +127,11 @@ export default function ExercisesPage() {
   const openEdit = (ex: Exercise) => {
     setEditingId(ex.id);
     setNewExercise({
-      name: ex.name.en,
+      name: pickName(ex.name, lang),
       primaryMuscles: [...ex.primaryMuscles, ''],
       secondaryMuscles: [...ex.secondaryMuscles, ''],
       equipment: [...ex.equipment, ''],
-      instructions: ex.instructions.en,
+      instructions: pickName(ex.instructions, lang),
       metValue: ex.metValue,
     });
     setShowAddModal(true);
@@ -134,14 +142,14 @@ export default function ExercisesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
-            Exercise Library
+            {t('Exercise Library')}
           </h1>
           <p className="text-slate-500 dark:text-slate-400 mt-1">
-            Found {filteredExercises.length} exercises out of {allExercises.length} total
+            {t('Found {shown} exercises out of {total} total', { shown: filteredExercises.length, total: allExercises.length })}
           </p>
         </div>
         <Button onClick={() => { setEditingId(null); setNewExercise({ name: '', primaryMuscles: [''], secondaryMuscles: [''], equipment: [''], instructions: '', metValue: 3 }); setShowAddModal(true); }}>
-          + Create Exercise
+          {t('+ Create Exercise')}
         </Button>
       </div>
 
@@ -149,20 +157,20 @@ export default function ExercisesPage() {
       <Card variant="outlined" padding="md">
         <div className="flex flex-col sm:flex-row gap-4">
           <Input
-            placeholder="Search exercises..."
+            placeholder={t('Search exercises...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="flex-1 max-w-xs"
           />
           <Select
-            label="Muscle Group"
+            label={t('Muscle Group')}
             options={muscleGroupOptions}
             value={muscleFilter}
             onChange={(e) => setMuscleFilter(e.target.value)}
             className="w-full sm:w-48"
           />
           <Select
-            label="Equipment"
+            label={t('Equipment')}
             options={equipmentOptions}
             value={equipmentFilter}
             onChange={(e) => setEquipmentFilter(e.target.value)}
@@ -174,7 +182,7 @@ export default function ExercisesPage() {
               onClick={() => { setSearch(''); setMuscleFilter(''); setEquipmentFilter(''); }}
               className="self-end mt-auto"
             >
-              Clear Filters
+              {t('Clear Filters')}
             </Button>
           )}
         </div>
@@ -185,7 +193,7 @@ export default function ExercisesPage() {
         <Card variant="outlined" padding="lg" className="text-center">
           <div className="text-4xl mb-4">🔍</div>
           <p className="text-slate-500 dark:text-slate-400">
-            No exercises match your filters
+            {t('No exercises match your filters')}
           </p>
         </Card>
       ) : (
@@ -201,12 +209,12 @@ export default function ExercisesPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => setShowAddModal(false)}>
           <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4">
-              {editingId ? 'Edit Exercise' : 'Create New Exercise'}
+              {editingId ? t('Edit Exercise') : t('Create New Exercise')}
             </h2>
             <div className="space-y-4">
               <div>
                 <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-                  Name
+                  {t('Name')}
                 </label>
                 <input
                   value={newExercise.name}
@@ -216,7 +224,7 @@ export default function ExercisesPage() {
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-                  Instructions
+                  {t('Instructions')}
                 </label>
                 <textarea
                   value={newExercise.instructions}
@@ -227,7 +235,7 @@ export default function ExercisesPage() {
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-                  Primary Muscles (comma-separated)
+                  {t('Primary Muscles (comma-separated)')}
                 </label>
                 <input
                   value={newExercise.primaryMuscles.join(', ')}
@@ -237,7 +245,7 @@ export default function ExercisesPage() {
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-                  Equipment (comma-separated)
+                  {t('Equipment (comma-separated)')}
                 </label>
                 <input
                   value={newExercise.equipment.join(', ')}
@@ -247,7 +255,7 @@ export default function ExercisesPage() {
               </div>
               <div className="flex items-center gap-3">
                 <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                  MET Value
+                  {t('MET Value')}
                 </label>
                 <input
                   type="number"
@@ -262,10 +270,10 @@ export default function ExercisesPage() {
             </div>
             <div className="mt-6 flex gap-3 justify-end">
               <Button variant="ghost" size="sm" onClick={() => setShowAddModal(false)}>
-                Cancel
+                {t('Cancel')}
               </Button>
               <Button size="sm" onClick={editingId ? handleEditCustomExercise : handleAddCustomExercise} disabled={!newExercise.name.trim()}>
-                {editingId ? 'Save Changes' : 'Save Exercise'}
+                {editingId ? t('Save Changes') : t('Save Exercise')}
               </Button>
             </div>
           </div>
@@ -276,14 +284,14 @@ export default function ExercisesPage() {
       {userData.customExercises.length > 0 && (
         <Card variant="outlined" padding="md">
           <div className="flex items-center justify-between mb-4">
-            <CardTitle>Your Custom Exercises</CardTitle>
+            <CardTitle>{t('Your Custom Exercises')}</CardTitle>
           </div>
           <div className="space-y-2">
             {userData.customExercises.map((ex) => (
               <div key={ex.id} className="flex items-center justify-between p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
                 <div>
-                  <p className="font-medium text-slate-900 dark:text-white">{ex.name.en}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{ex.primaryMuscles.join(', ')}</p>
+                  <p className="font-medium text-slate-900 dark:text-white">{pickName(ex.name, lang)}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{ex.primaryMuscles.map(muscle).join(', ')}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-slate-400 dark:text-slate-500">MET {ex.metValue}</span>
@@ -292,8 +300,8 @@ export default function ExercisesPage() {
                     size="sm"
                     onClick={() => openEdit(ex)}
                     className="text-slate-400 hover:text-emerald-500"
-                    aria-label={`Edit ${ex.name.en}`}
-                    title="Edit exercise"
+                    aria-label={t('Edit {name}', { name: pickName(ex.name, lang) })}
+                    title={t('Edit exercise')}
                   >
                     ✏️
                   </Button>
@@ -302,8 +310,8 @@ export default function ExercisesPage() {
                     size="sm"
                     onClick={() => deleteCustomExercise(ex.id)}
                     className="text-slate-400 hover:text-red-500"
-                    aria-label={`Delete ${ex.name.en}`}
-                    title="Delete exercise"
+                    aria-label={t('Delete {name}', { name: pickName(ex.name, lang) })}
+                    title={t('Delete exercise')}
                   >
                     🗑️
                   </Button>
@@ -318,6 +326,10 @@ export default function ExercisesPage() {
 }
 
 function ExerciseCard({ exercise }: { exercise: Exercise }) {
+  const t = useT();
+  const lang = useLang();
+  const muscle = useMuscle();
+  const equip = useEquip();
   const primaryMuscle = exercise.primaryMuscles[0];
   const muscleColors: Record<string, string> = {
     'Chest': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
@@ -353,42 +365,42 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
     <Card variant="outlined" padding="md" className="h-full transition-shadow hover:shadow-md">
       <div className="flex items-start justify-between gap-4 mb-3">
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-slate-900 dark:text-white truncate">{exercise.name.en}</h3>
+          <h3 className="font-semibold text-slate-900 dark:text-white truncate">{pickName(exercise.name, lang)}</h3>
           {exercise.isCustom && (
             <span className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">
-              Custom
+              {t('Custom')}
             </span>
           )}
         </div>
         <span className={`px-2 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 ${muscleColors[primaryMuscle] || 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300'}`}>
-          {primaryMuscle}
+          {muscle(primaryMuscle)}
         </span>
       </div>
 
       <div className="flex flex-wrap gap-1.5 mb-3">
         {exercise.equipment.map((eq) => (
           <span key={eq} className="px-2 py-0.5 rounded text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-            {eq}
+            {equip(eq)}
           </span>
         ))}
       </div>
 
       <div className="mb-3">
-        <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Primary:</p>
+        <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">{t('Primary:')}</p>
         <div className="flex flex-wrap gap-1">
-          {exercise.primaryMuscles.map((muscle) => (
-            <span key={muscle} className={`px-2 py-0.5 rounded text-xs ${muscleColors[muscle] || 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300'}`}>
-              {muscle}
+          {exercise.primaryMuscles.map((m) => (
+            <span key={m} className={`px-2 py-0.5 rounded text-xs ${muscleColors[m] || 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300'}`}>
+              {muscle(m)}
             </span>
           ))}
         </div>
         {exercise.secondaryMuscles.length > 0 && (
           <div className="mt-2">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Secondary:</p>
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">{t('Secondary:')}</p>
             <div className="flex flex-wrap gap-1">
-              {exercise.secondaryMuscles.map((muscle) => (
-                <span key={muscle} className={`px-2 py-0.5 rounded text-xs ${muscleColors[muscle] || 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300'}`}>
-                  {muscle}
+              {exercise.secondaryMuscles.map((m) => (
+                <span key={m} className={`px-2 py-0.5 rounded text-xs ${muscleColors[m] || 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300'}`}>
+                  {muscle(m)}
                 </span>
               ))}
             </div>
@@ -397,23 +409,23 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
       </div>
 
       <div className="mb-3">
-        <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Equipment:</p>
+        <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">{t('Equipment:')}</p>
         <div className="flex flex-wrap gap-1">
           {exercise.equipment.map((eq) => (
             <span key={eq} className="px-2 py-0.5 rounded text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-              {eq}
+              {equip(eq)}
             </span>
           ))}
         </div>
       </div>
 
       <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700">
-        <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Instructions</p>
-        <p className="text-sm text-slate-700 dark:text-slate-300">{exercise.instructions.en}</p>
+        <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">{t('Instructions')}</p>
+        <p className="text-sm text-slate-700 dark:text-slate-300">{pickName(exercise.instructions, lang)}</p>
       </div>
 
       <div className="mt-2">
-        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">MET Value (calorie est.):</span>
+        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('MET Value (calorie est.):')}</span>
         <span className="text-xs font-medium text-slate-900 dark:text-white ml-1">{exercise.metValue}</span>
       </div>
     </Card>

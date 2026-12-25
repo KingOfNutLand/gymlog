@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useLang, useT } from '@/lib/i18n';
 
 const navItems = [
   { href: '/dashboard', label: { th: 'แดชบอร์ด', en: 'Dashboard' }, icon: '📊' },
@@ -14,11 +15,13 @@ const navItems = [
 
 export function Header() {
   const pathname = usePathname();
+  const lang = useLang();
+  const t = useT();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-50 glass border-b border-slate-200/70 dark:border-slate-800">
-      <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
+      <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label={t('Main navigation')}>
         <div className="flex h-16 items-center justify-between">
           <div className="flex items-center gap-8">
             <Link href="/dashboard" className="group flex items-center gap-2.5">
@@ -47,7 +50,7 @@ export function Header() {
                     aria-current={isActive ? 'page' : undefined}
                   >
                     <span>{item.icon}</span>
-                    <span>{item.label.en}</span>
+                    <span>{item.label[lang]}</span>
                   </Link>
                 );
               })}
@@ -60,7 +63,7 @@ export function Header() {
               className="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-menu"
-              aria-label="Toggle menu"
+              aria-label={t('Toggle menu')}
             >
               <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 {mobileMenuOpen ? (
@@ -93,7 +96,7 @@ export function Header() {
                     aria-current={isActive ? 'page' : undefined}
                   >
                     <span>{item.icon}</span>
-                    <span>{item.label.en}</span>
+                    <span>{item.label[lang]}</span>
                   </Link>
                 );
               })}

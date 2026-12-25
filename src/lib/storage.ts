@@ -87,8 +87,7 @@ export async function getUserData(): Promise<UserData> {
   return {
     ...DEFAULT_USER_DATA,
     ...data,
-    // UI is English-only; force any legacy Thai preference to English.
-    language: 'en',
+    language: data.language === 'th' ? 'th' : 'en',
     workouts: data.workouts ?? [],
     workoutDays: data.workoutDays ?? [],
     customExercises: data.customExercises ?? [],
@@ -98,7 +97,7 @@ export async function getUserData(): Promise<UserData> {
 
 export async function saveUserData(data: UserData): Promise<void> {
   const db = await getDB();
-  await db.put('userData', { ...data, language: 'en' }, 'main');
+  await db.put('userData', data, 'main');
 }
 
 export async function updateUserData(updater: (data: UserData) => UserData): Promise<UserData> {
@@ -221,7 +220,6 @@ export async function deleteWorkoutDay(id: string): Promise<void> {
     const updated: UserData = {
       ...DEFAULT_USER_DATA,
       ...data,
-      language: 'en',
       workouts: (data.workouts ?? []).map(w => w.workoutDayId === id ? { ...w, workoutDayId: undefined } : w),
       workoutDays: (data.workoutDays ?? []).filter(wd => wd.id !== id),
     };

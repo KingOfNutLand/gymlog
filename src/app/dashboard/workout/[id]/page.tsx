@@ -3,15 +3,18 @@
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useStore } from '@/lib/store';
-import { getWorkoutSession } from '@/lib/storage';
+import { getWorkoutSession, getUserData } from '@/lib/storage';
 import { Button, Card, CardTitle } from '@/components/ui';
 import { WorkoutSession } from '@/types';
 import { fmtWt } from '@/lib/units';
+import { localeTag, pickName, useLang, useT } from '@/lib/i18n';
 
 export default function WorkoutDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const { userData } = useStore();
+  const t = useT();
+  const lang = useLang();
   const unit = userData.unit;
   const [workout, setWorkout] = useState<WorkoutSession | null>(null);
   const [isRunning, setIsRunning] = useState(false);
@@ -29,6 +32,10 @@ export default function WorkoutDetailPage() {
       let found = userData.workouts.find(w => w.id === id);
       if (!found) {
         found = await getWorkoutSession(id);
+      }
+      // Sample data and imports keep sessions in userData only; check it before redirecting.
+      if (!found) {
+        found = (await getUserData()).workouts.find(w => w.id === id);
       }
       if (found) {
         setWorkout(found);
@@ -85,9 +92,9 @@ export default function WorkoutDetailPage() {
   if (!workout) {
     return (
       <div className="max-w-3xl mx-auto text-center py-12">
-        <p className="text-slate-500 dark:text-slate-400">Workout not found</p>
+        <p className="text-slate-500 dark:text-slate-400">{t('Workout not found')}</p>
         <Button onClick={() => router.push('/dashboard/workout')} className="mt-4">
-          Back
+          {t('Back')}
         </Button>
       </div>
     );
@@ -108,24 +115,24 @@ export default function WorkoutDetailPage() {
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
-            Workout Details
+            {t('Workout Details')}
           </h1>
           <div className="flex flex-wrap items-center gap-4 mt-2 text-sm text-slate-500 dark:text-slate-400">
-            <span>{date.toLocaleDateString('en-US', {
+            <span>{date.toLocaleDateString(localeTag(lang), {
               weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
             })}</span>
             <span>•</span>
-            <span>{date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</span>
+            <span>{date.toLocaleTimeString(localeTag(lang), { hour: '2-digit', minute: '2-digit' })}</span>
             {endedAt && (
               <>
                 <span>•</span>
-                <span>Ended {endedAt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</span>
+                <span>{t('Ended')} {endedAt.toLocaleTimeString(localeTag(lang), { hour: '2-digit', minute: '2-digit' })}</span>
               </>
             )}
             {workoutDay && (
               <>
                 <span>•</span>
-                <span className="font-medium text-emerald-600 dark:text-emerald-400">{workoutDay.name.en}</span>
+                <span className="font-medium text-emerald-600 dark:text-emerald-400">{pickName(workoutDay.name, lang)}</span>
               </>
             )}
           </div>
@@ -133,19 +140,19 @@ export default function WorkoutDetailPage() {
         <div className="flex gap-2">
           {!isRunning && (
             <Button variant="secondary" onClick={startTimer}>
-              ⏱️ Start Timer
+              ⏱️ {t('Start Timer')}
             </Button>
           )}
           {isRunning && (
             <Button variant="ghost" onClick={stopTimer}>
-              ⏸️ Pause Timer
+              ⏸️ {t('Pause Timer')}
             </Button>
           )}
           <Button variant="ghost" onClick={resetTimer}>
-            🔄 Reset
+            {t('🔄 Reset')}
           </Button>
           <Button onClick={() => router.back()}>
-            ← Back
+            ← {t('Back')}
           </Button>
         </div>
       </div>
@@ -157,24 +164,24 @@ export default function WorkoutDetailPage() {
             {Math.floor(remainingTime / 60)}:{String(remainingTime % 60).padStart(2, '0')}
           </div>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            {isRunning ? 'Timer counting down' : 'Timer paused'}
+            {isRunning ? t('Timer counting down') : t('Timer paused')}
           </p>
         </Card>
       )}
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
-        <StatCard title="Duration" value={`${workout.duration || 0} min`} icon="⏱️" />
-        <StatCard title="Exercises" value={workout.exercises.length} icon="🏋️" />
-        <StatCard title="Completed Sets" value={totalSets} icon="✅" />
-        <StatCard title="Total Volume" value={`${fmtWt(totalVolume, unit).toLocaleString()} ${unit}`} icon="📊" />
-        <StatCard title="Calories (est.)" value={workout.estimatedCalories || 0} icon="🔥" />
-        <StatCard title="Notes" value={workout.notes ? '✓' : '–'} icon="📝" />
+        <StatCard title={t('Duration')} value={`${workout.duration || 0} ${t('min')}`} icon="⏱️" />
+        <StatCard title={t('Exercises')} value={workout.exercises.length} icon="🏋️" />
+        <StatCard title={t('Completed Sets')} value={totalSets} icon="✅" />
+        <StatCard title={t('Total Volume')} value={`${fmtWt(totalVolume, unit).toLocaleString()} ${unit}`} icon="📊" />
+        <StatCard title={t('Calories (est.)')} value={workout.estimatedCalories || 0} icon="🔥" />
+        <StatCard title={t('Notes')} value={workout.notes ? '✓' : '–'} icon="📝" />
       </div>
 
       {workout.notes && (
         <Card variant="outlined" padding="md">
-          <CardTitle className="mb-2">Workout Notes</CardTitle>
+          <CardTitle className="mb-2">{t('Workout Notes')}</CardTitle>
           <p className="text-slate-600 dark:text-slate-400 whitespace-pre-wrap">{workout.notes}</p>
         </Card>
       )}
@@ -188,14 +195,14 @@ export default function WorkoutDetailPage() {
                   {exerciseIndex + 1}
                 </span>
                 <div>
-                  <h3 className="font-semibold text-slate-900 dark:text-white">{exercise.name.en}</h3>
+                  <h3 className="font-semibold text-slate-900 dark:text-white">{pickName(exercise.name, lang)}</h3>
                   <p className="text-sm text-slate-500 dark:text-slate-400">
-                    {exercise.sets.filter(s => s.completed).length}/{exercise.sets.length} sets
+                    {t('{done}/{total} sets', { done: exercise.sets.filter(s => s.completed).length, total: exercise.sets.length })}
                   </p>
                 </div>
               </div>
               <div className="text-right shrink-0">
-                <p className="text-sm text-slate-500 dark:text-slate-400">Volume</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">{t('Volume')}</p>
                 <p className="font-bold text-emerald-600 dark:text-emerald-400">
                   {fmtWt(exercise.sets.filter(s => s.completed).reduce((sum, s) => sum + s.weight * s.reps, 0), unit).toLocaleString()}
                 </p>
@@ -212,12 +219,12 @@ export default function WorkoutDetailPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
-                    <th className="pb-2 pr-4 w-12">#Set</th>
-                    <th className="pb-2 pr-4 text-center">Status</th>
-                    <th className="pb-2 pr-4 text-center">Reps</th>
-                    <th className="pb-2 pr-4 text-center">Weight ({unit})</th>
+                    <th className="pb-2 pr-4 w-12">{t('#Set')}</th>
+                    <th className="pb-2 pr-4 text-center">{t('Status')}</th>
+                    <th className="pb-2 pr-4 text-center">{t('Reps')}</th>
+                    <th className="pb-2 pr-4 text-center">{t('Weight ({unit})', { unit })}</th>
                     <th className="pb-2 pr-4 text-center">RPE</th>
-                    <th className="pb-2 text-center">Volume</th>
+                    <th className="pb-2 text-center">{t('Volume')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -227,11 +234,11 @@ export default function WorkoutDetailPage() {
                       <td className="py-2 text-center">
                         {set.completed ? (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">
-                            ✓ Done
+                            {t('✓ Done')}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
-                            Skipped
+                            {t('Skipped')}
                           </span>
                         )}
                       </td>
