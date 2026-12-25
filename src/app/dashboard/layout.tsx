@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useLayoutEffect } from 'react';
+import { Suspense, useEffect, useLayoutEffect } from 'react';
 import { Header } from '@/components/layout/Header';
 import { useStore } from '@/lib/store';
 
@@ -10,6 +10,13 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const { userData, refreshData } = useStore();
+
+  // Register the PWA service worker (offline shell).
+  useEffect(() => {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  }, []);
 
   useLayoutEffect(() => {
     refreshData();
