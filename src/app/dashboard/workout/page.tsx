@@ -60,8 +60,9 @@ export default function WorkoutPage() {
   const [selectedMuscle, setSelectedMuscle] = useState('');
   const [restTimer, setRestTimer] = useState<{ exerciseId: string; setId: string; seconds: number } | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  // Countdown timer (user-set minutes), independent of the elapsed clock.
+  // Countdown timer (user-set minutes + seconds), independent of the elapsed clock.
   const [countdownMinutes, setCountdownMinutes] = useState('');
+  const [countdownSeconds, setCountdownSeconds] = useState('');
   const [countdownRemaining, setCountdownRemaining] = useState(0);
   const [countdownRunning, setCountdownRunning] = useState(false);
   const [editingNotes, setEditingNotes] = useState<string | null>(null);
@@ -286,14 +287,16 @@ export default function WorkoutPage() {
   };
 
   const countdownMins = parseInt(countdownMinutes) || 0;
+  const countdownSecs = parseInt(countdownSeconds) || 0;
+  const countdownSeed = countdownMins * 60 + countdownSecs;
 
   const handleCountdownStartPause = () => {
     if (countdownRunning) {
       setCountdownRunning(false);
       return;
     }
-    // Seed from the input only when starting from 0:00.
-    const seed = countdownRemaining > 0 ? countdownRemaining : countdownMins * 60;
+    // Seed from the inputs only when starting from 0:00.
+    const seed = countdownRemaining > 0 ? countdownRemaining : countdownSeed;
     if (seed <= 0) return;
     setCountdownRemaining(seed);
     setCountdownRunning(true);
@@ -301,13 +304,18 @@ export default function WorkoutPage() {
 
   const handleCountdownReset = () => {
     setCountdownRunning(false);
-    setCountdownRemaining(countdownMins * 60);
+    setCountdownRemaining(countdownSeed);
   };
 
-  const handleCountdownInput = (value: string) => {
-    setCountdownMinutes(value);
+  const handleCountdownInput = (field: 'min' | 'sec', value: string) => {
+    if (field === 'min') setCountdownMinutes(value);
+    else setCountdownSeconds(value);
     // Live preview while not running; running/paused time is kept until Reset.
-    if (!countdownRunning) setCountdownRemaining((parseInt(value) || 0) * 60);
+    if (!countdownRunning) {
+      const m = field === 'min' ? parseInt(value) || 0 : countdownMins;
+      const s = field === 'sec' ? parseInt(value) || 0 : countdownSecs;
+      setCountdownRemaining(m * 60 + s);
+    }
   };
 
   const handleAddSet = (exerciseId: string) => {
@@ -378,16 +386,28 @@ export default function WorkoutPage() {
         </span>
         <input
           type="number"
-          min={1}
-          max={600}
+          min={0}
+          max={999}
           value={countdownMinutes}
-          onChange={(e) => handleCountdownInput(e.target.value)}
+          onChange={(e) => handleCountdownInput('min', e.target.value)}
           disabled={countdownRunning}
           placeholder="45"
           aria-label="Countdown minutes"
           className="w-16 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-center focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
         />
         <span className="text-sm text-slate-500 dark:text-slate-400">min</span>
+        <input
+          type="number"
+          min={0}
+          max={59}
+          value={countdownSeconds}
+          onChange={(e) => handleCountdownInput('sec', e.target.value)}
+          disabled={countdownRunning}
+          placeholder="30"
+          aria-label="Countdown seconds"
+          className="w-14 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-center focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
+        />
+        <span className="text-sm text-slate-500 dark:text-slate-400">sec</span>
         <span
           className={`text-2xl font-mono font-bold tabular-nums ${countdownRunning ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}`}
         >
