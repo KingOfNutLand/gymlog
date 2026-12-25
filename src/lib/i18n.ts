@@ -292,6 +292,7 @@ const musclesTh: Record<string, string> = {
   'Rear Delts': 'ไหล่ด้านหลัง',
   Rhomboids: 'กล้ามเนื้อหลังส่วนบน',
   'Rotator Cuff': 'โรเตเตอร์คัฟ',
+  'Serratus Anterior': 'กล้ามเนื้อเซอร์ราตัส',
   Shoulders: 'ไหล่',
   'Side Delts': 'ไหล่ด้านข้าง',
   Traps: 'กล้ามเนื้อทราป',
@@ -343,6 +344,18 @@ const equipmentTh: Record<string, string> = {
   'Preacher Curl Bench': 'ม้านั่ง Preacher Curl',
   'Chest-Supported Row Machine': 'เครื่อง Chest-Supported Row',
   'T-Bar Row Machine': 'เครื่อง T-Bar Row',
+  Box: 'กล่อง',
+  Dumbbell: 'ดัมเบล',
+  'Dumbbell on Knees': 'ดัมเบลพาดเข่า',
+  Kettlebells: 'เคตเทิลเบล',
+  'Machine Row': 'เครื่อง Row',
+  'Medicine Ball': 'เมดิซีนบอล',
+  'Parallel Bars': 'บาร์ขนาน',
+  'Pec Deck (reverse)': 'เครื่อง Pec Deck (กลับหลัง)',
+  'Rope Attachment': 'เชือก',
+  'Single Handle': 'ที่จับมือเดียว',
+  'Squat Rack': 'แร็คสควอท',
+  'V-Bar': 'บาร์ตัว V',
 };
 
 export function useEquip() {

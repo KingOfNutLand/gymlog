@@ -1450,6 +1450,824 @@ export const exercises: Exercise[] = [
     },
     metValue: 2.5
   },
+
+  // === CALISTHENICS ===
+  {
+    id: 'incline_push_up',
+    name: { th: 'อินไคลน์ พุชอัพ', en: 'Incline Push-up' },
+    primaryMuscles: ['Chest'],
+    secondaryMuscles: ['Triceps', 'Front Delts'],
+    equipment: ['Bodyweight', 'Bench'],
+    instructions: {
+      th: 'มือวางบนม้านั่งหรือขอบสูง ตัวตรง ดันขึ้น-ลง',
+      en: 'Hands on bench or raised surface, body straight, press up and down'
+    },
+    metValue: 4.0
+  },
+  {
+    id: 'decline_push_up',
+    name: { th: 'ดีไคลน์ พุชอัพ', en: 'Decline Push-up' },
+    primaryMuscles: ['Upper Chest'],
+    secondaryMuscles: ['Front Delts', 'Triceps'],
+    equipment: ['Bodyweight', 'Bench'],
+    instructions: {
+      th: 'เท้าพาดบนม้านั่ง มือวางพื้น ตัวตรง ดันขึ้น-ลง',
+      en: 'Feet elevated on bench, hands on floor, body straight, press up and down'
+    },
+    metValue: 5.0
+  },
+  {
+    id: 'wide_push_up',
+    name: { th: 'ไวด์ พุชอัพ', en: 'Wide Push-up' },
+    primaryMuscles: ['Chest'],
+    secondaryMuscles: ['Front Delts', 'Triceps'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'มือวางกว้างกว่าบ่า ตัวตรง ดันขึ้น-ลงช้าๆ',
+      en: 'Hands wider than shoulders, body straight, press up and lower slowly'
+    },
+    metValue: 4.5
+  },
+  {
+    id: 'close_grip_push_up',
+    name: { th: 'โคลสกริป พุชอัพ', en: 'Close-Grip Push-up' },
+    primaryMuscles: ['Triceps'],
+    secondaryMuscles: ['Chest', 'Front Delts'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'มือวางชิดกันใต้อก ศอกแนบลำตัว ดันขึ้น-ลง',
+      en: 'Hands close under chest, elbows tucked, press up and down'
+    },
+    metValue: 4.5
+  },
+  {
+    id: 'pike_push_up',
+    name: { th: 'ไพค์ พุชอัพ', en: 'Pike Push-up' },
+    primaryMuscles: ['Shoulders'],
+    secondaryMuscles: ['Triceps', 'Upper Chest'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'ชันตัวเป็นรูปตัว V วางมือที่พื้น ลดหัวลงใกล้พื้นแล้วดันกลับ',
+      en: 'Hips high in pike position, lower head toward floor and press back up'
+    },
+    metValue: 5.0
+  },
+  {
+    id: 'archer_push_up',
+    name: { th: 'อาร์เชอร์ พุชอัพ', en: 'Archer Push-up' },
+    primaryMuscles: ['Chest'],
+    secondaryMuscles: ['Triceps', 'Core'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'มือวางกว้างมาก เลื่อนตัวไปข้างหนึ่งงอแขนข้างนั้น อีกแขนตึง แล้วสลับ',
+      en: 'Wide hands, shift weight to one bent arm while other stays straight, alternate'
+    },
+    metValue: 5.5
+  },
+  {
+    id: 'pseudo_planche_push_up',
+    name: { th: 'ซูโด แพลนช์ พุชอัพ', en: 'Pseudo Planche Push-up' },
+    primaryMuscles: ['Chest'],
+    secondaryMuscles: ['Front Delts', 'Core'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'มือวางใกล้เอว นิ้วชี้ไปด้านข้าง เกร็งแกนกลาง ดันขึ้น-ลง',
+      en: 'Hands by hips with fingers turned out, brace core, press up and down'
+    },
+    metValue: 6.0
+  },
+  {
+    id: 'one_arm_push_up',
+    name: { th: 'วันอาร์ม พุชอัพ', en: 'One-Arm Push-up' },
+    primaryMuscles: ['Chest'],
+    secondaryMuscles: ['Triceps', 'Core'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'วางมือข้างเดียวใต้อก เท้ากางกว้าง เกร็งลำตัว ดันขึ้น-ลง',
+      en: 'One hand under chest, feet wide, brace body, press up and down'
+    },
+    metValue: 6.5
+  },
+  {
+    id: 'wall_handstand_push_up',
+    name: { th: 'วอล แฮนด์สแตนด์ พุชอัพ', en: 'Wall Handstand Push-up' },
+    primaryMuscles: ['Shoulders'],
+    secondaryMuscles: ['Triceps'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'ทำแฮนด์สแตนด์พิงผนัง มือวางพื้น ลดหัวลงแตะพื้นแล้วดันขึ้น',
+      en: 'Handstand against wall, lower head to floor, press back up'
+    },
+    metValue: 6.5
+  },
+  {
+    id: 'handstand_push_up',
+    name: { th: 'แฮนด์สแตนด์ พุชอัพ', en: 'Handstand Push-up' },
+    primaryMuscles: ['Shoulders'],
+    secondaryMuscles: ['Triceps', 'Core'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'ทำแฮนด์สแตนด์อิสระ ลดหัวลงจนใกล้พื้น ดันตัวกลับขึ้น',
+      en: 'Free handstand, lower head toward floor, press back up'
+    },
+    metValue: 7.0
+  },
+  {
+    id: 'wall_handstand_hold',
+    name: { th: 'วอล แฮนด์สแตนด์ โฮลด์', en: 'Wall Handstand Hold' },
+    primaryMuscles: ['Shoulders'],
+    secondaryMuscles: ['Core', 'Traps'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'เตะขาขึ้นพิงผนัง มือรับน้ำหนัก เกร็งลำตัว ค้างไว้',
+      en: 'Kick up to handstand against wall, brace and hold'
+    },
+    metValue: 4.0
+  },
+  {
+    id: 'handstand_hold',
+    name: { th: 'แฮนด์สแตนด์ โฮลด์', en: 'Handstand Hold' },
+    primaryMuscles: ['Shoulders'],
+    secondaryMuscles: ['Core', 'Forearms'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'เตะขาขึ้นแฮนด์สแตนด์อิสระ เกร็งลำตัวและไหล่ ค้างไว้',
+      en: 'Kick up to free handstand, brace core and shoulders, hold'
+    },
+    metValue: 4.5
+  },
+  {
+    id: 'planche_lean',
+    name: { th: 'แพลนช์ ลีน', en: 'Planche Lean' },
+    primaryMuscles: ['Shoulders'],
+    secondaryMuscles: ['Core', 'Chest'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'มือวางใกล้เอว แขนตึง เอนตัวไปข้างหน้า เกร็งลำตัว',
+      en: 'Hands by hips, arms straight, lean forward while bracing core'
+    },
+    metValue: 4.0
+  },
+  {
+    id: 'tuck_planche',
+    name: { th: 'ทัค แพลนช์', en: 'Tuck Planche' },
+    primaryMuscles: ['Shoulders'],
+    secondaryMuscles: ['Core', 'Chest'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'มือวางพื้น แขนตึง ชันเข่าขึ้นแนบอก ยกตัวลอยจากพื้น',
+      en: 'Hands on floor, straight arms, knees tucked to chest, lift hips off floor'
+    },
+    metValue: 5.0
+  },
+  {
+    id: 'shoulder_tap_plank',
+    name: { th: 'แพลนก์แตะไหล่', en: 'Shoulder Tap Plank' },
+    primaryMuscles: ['Core'],
+    secondaryMuscles: ['Shoulders', 'Triceps'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'ในท่าแพลงก์ แตะไหล่ซ้าย-ขวาสลับกัน โดยสะโพกไม่แกว่ง',
+      en: 'In high plank, tap opposite shoulder while keeping hips still'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'wide_pull_up',
+    name: { th: 'ไวด์กริป พูลอัพ', en: 'Wide-Grip Pull-up' },
+    primaryMuscles: ['Lats'],
+    secondaryMuscles: ['Biceps', 'Rear Delts'],
+    equipment: ['Pull-up Bar'],
+    instructions: {
+      th: 'จับบาร์กว้างกว่าบ่า ดึงตัวขึ้นจนคางพ้นบาร์ ลงช้า',
+      en: 'Grip wider than shoulders, pull until chin clears bar, lower slowly'
+    },
+    metValue: 8.0
+  },
+  {
+    id: 'close_grip_chin_up',
+    name: { th: 'โคลสกริป ชินอัพ', en: 'Close-Grip Chin-up' },
+    primaryMuscles: ['Biceps', 'Lats'],
+    secondaryMuscles: ['Forearms', 'Core'],
+    equipment: ['Pull-up Bar'],
+    instructions: {
+      th: 'จับบาร์คว่ำมือชิดกัน ดึงตัวขึ้นจนคางพ้นบาร์ ลงช้า',
+      en: 'Underhand grip close together, pull until chin clears bar, lower slowly'
+    },
+    metValue: 8.0
+  },
+  {
+    id: 'neutral_grip_pull_up',
+    name: { th: 'นิวทรัลกริป พูลอัพ', en: 'Neutral-Grip Pull-up' },
+    primaryMuscles: ['Lats'],
+    secondaryMuscles: ['Biceps', 'Brachialis'],
+    equipment: ['Pull-up Bar'],
+    instructions: {
+      th: 'จับบาร์แบบฝ่ามือหันเข้าหากัน ดึงตัวขึ้น ลงช้า',
+      en: 'Neutral grip with palms facing each other, pull up and lower slowly'
+    },
+    metValue: 8.0
+  },
+  {
+    id: 'commando_pull_up',
+    name: { th: 'คอมมานโด พูลอัพ', en: 'Commando Pull-up' },
+    primaryMuscles: ['Lats', 'Biceps'],
+    secondaryMuscles: ['Obliques', 'Core'],
+    equipment: ['Pull-up Bar'],
+    instructions: {
+      th: 'จับบาร์แบบมือสลับหน้า-หลัง ดึงตัวขึ้นข้างหนึ่งแล้วสลับข้าง',
+      en: 'Alternate grip along the bar, pull up to one side, then switch sides'
+    },
+    metValue: 8.0
+  },
+  {
+    id: 'archer_pull_up',
+    name: { th: 'อาร์เชอร์ พูลอัพ', en: 'Archer Pull-up' },
+    primaryMuscles: ['Lats'],
+    secondaryMuscles: ['Biceps', 'Obliques'],
+    equipment: ['Pull-up Bar'],
+    instructions: {
+      th: 'จับบาร์กว้าง ดึงตัวไปข้างหนึ่งจนแขนงอ อีกแขนตึง แล้วสลับ',
+      en: 'Wide grip, pull toward one hand while other arm stays straight, alternate'
+    },
+    metValue: 8.5
+  },
+  {
+    id: 'negative_pull_up',
+    name: { th: 'เนกาทีฟ พูลอัพ', en: 'Negative Pull-up' },
+    primaryMuscles: ['Lats'],
+    secondaryMuscles: ['Biceps', 'Forearms'],
+    equipment: ['Pull-up Bar'],
+    instructions: {
+      th: 'ขึ้นไปค้างบนบาร์ แล้วค่อยๆ ลงช้าๆ อย่างน้อย 3 วินาที',
+      en: 'Start with chin over bar, lower yourself as slowly as possible'
+    },
+    metValue: 6.0
+  },
+  {
+    id: 'assisted_pull_up',
+    name: { th: 'แอสซิสต์ พูลอัพ', en: 'Assisted Pull-up' },
+    primaryMuscles: ['Lats'],
+    secondaryMuscles: ['Biceps', 'Core'],
+    equipment: ['Pull-up Bar', 'Resistance Band'],
+    instructions: {
+      th: 'ใช้ยางยืดหรือเก้าอี้ช่วยพยุงตัว ดึงตัวขึ้นจนคางพ้นบาร์',
+      en: 'Use band or chair for support, pull until chin clears bar'
+    },
+    metValue: 6.0
+  },
+  {
+    id: 'scapular_pull_up',
+    name: { th: 'สแคปูล่า พูลอัพ', en: 'Scapular Pull-up' },
+    primaryMuscles: ['Traps'],
+    secondaryMuscles: ['Lats', 'Rhomboids'],
+    equipment: ['Pull-up Bar'],
+    instructions: {
+      th: 'ห้อยตัวบนบาร์ แขนตึง ดึงสะบักลงเพื่อยกตัวขึ้นเล็กน้อย แล้วผ่อน',
+      en: 'Hang with straight arms, depress shoulder blades to lift slightly, lower'
+    },
+    metValue: 4.0
+  },
+  {
+    id: 'dead_hang',
+    name: { th: 'เดด แฮง', en: 'Dead Hang' },
+    primaryMuscles: ['Forearms'],
+    secondaryMuscles: ['Lats', 'Shoulders'],
+    equipment: ['Pull-up Bar'],
+    instructions: {
+      th: 'จับบาร์ห้อยตัวแขนตึง ไหล่ผ่อน เกร็งมือค้างไว้',
+      en: 'Hang from bar with straight arms and relaxed shoulders, grip and hold'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'active_hang',
+    name: { th: 'แอคทีฟ แฮง', en: 'Active Hang' },
+    primaryMuscles: ['Lats'],
+    secondaryMuscles: ['Forearms', 'Traps'],
+    equipment: ['Pull-up Bar'],
+    instructions: {
+      th: 'ห้อยตัวบนบาร์ แขนตึง ดึงไหล่ลงห่างหู เกร็งลำตัวค้างไว้',
+      en: 'Hang from bar, pull shoulders down away from ears, brace and hold'
+    },
+    metValue: 4.0
+  },
+  {
+    id: 'australian_pull_up',
+    name: { th: 'ออสเตรเลียน พูลอัพ', en: 'Australian Pull-up' },
+    primaryMuscles: ['Lats', 'Rhomboids'],
+    secondaryMuscles: ['Biceps', 'Rear Delts'],
+    equipment: ['Pull-up Bar', 'Bodyweight'],
+    instructions: {
+      th: 'นอนใต้บาร์เตี้ย จับบาร์ ดึงอกขึ้นชนบาร์ ตัวตรง แล้วลงช้า',
+      en: 'Lie under a low bar, pull chest to bar with straight body, lower slowly'
+    },
+    metValue: 4.5
+  },
+  {
+    id: 'muscle_up',
+    name: { th: 'มัสเซิลอัพ', en: 'Muscle-up' },
+    primaryMuscles: ['Lats', 'Chest'],
+    secondaryMuscles: ['Triceps', 'Biceps', 'Core'],
+    equipment: ['Pull-up Bar'],
+    instructions: {
+      th: 'ดึงตัวขึ้นเหนือบาร์ แล้วพลิกข้อมือดันตัวขึ้นจนแขนตึง',
+      en: 'Pull explosively above bar, rotate wrists and press up to support'
+    },
+    metValue: 8.5
+  },
+  {
+    id: 'front_lever',
+    name: { th: 'ฟรอนต์ เลเวอร์', en: 'Front Lever' },
+    primaryMuscles: ['Lats', 'Core'],
+    secondaryMuscles: ['Glutes', 'Shoulders'],
+    equipment: ['Pull-up Bar'],
+    instructions: {
+      th: 'ห้อยตัวบนบาร์ แขนตึง ยกตัวจนลำตัวขนานพื้น ค้างไว้',
+      en: 'Hang from bar, straight arms, raise body until horizontal, hold'
+    },
+    metValue: 5.0
+  },
+  {
+    id: 'tuck_front_lever',
+    name: { th: 'ทัค ฟรอนต์ เลเวอร์', en: 'Tuck Front Lever' },
+    primaryMuscles: ['Lats', 'Core'],
+    secondaryMuscles: ['Shoulders', 'Glutes'],
+    equipment: ['Pull-up Bar'],
+    instructions: {
+      th: 'ห้อยตัวบนบาร์ แขนตึง ชันเข่าแนบอก ยกตัวขนานพื้น',
+      en: 'Hang from bar, straight arms, tuck knees and raise body horizontal'
+    },
+    metValue: 4.5
+  },
+  {
+    id: 'back_lever',
+    name: { th: 'แบ็ค เลเวอร์', en: 'Back Lever' },
+    primaryMuscles: ['Lats', 'Chest'],
+    secondaryMuscles: ['Shoulders', 'Core'],
+    equipment: ['Pull-up Bar'],
+    instructions: {
+      th: 'จากท่า invert บนบาร์ แขนตึง ลดตัวลงจนขนานพื้น ค้างไว้',
+      en: 'From inverted hang, straight arms, lower body to horizontal and hold'
+    },
+    metValue: 4.5
+  },
+  {
+    id: 'l_sit_hang',
+    name: { th: 'แอล-ซิท แฮง', en: 'L-Sit Hang' },
+    primaryMuscles: ['Core', 'Hip Flexors'],
+    secondaryMuscles: ['Lats', 'Abs'],
+    equipment: ['Pull-up Bar'],
+    instructions: {
+      th: 'ห้อยตัวบนบาร์ ยกขาขนานพื้นเป็นรูปตัว L ค้างไว้',
+      en: 'Hang from bar, raise legs parallel to floor in an L shape, hold'
+    },
+    metValue: 4.0
+  },
+  {
+    id: 'hanging_knee_raise',
+    name: { th: 'แขวนเข่ายก', en: 'Hanging Knee Raise' },
+    primaryMuscles: ['Abs', 'Hip Flexors'],
+    secondaryMuscles: ['Core'],
+    equipment: ['Pull-up Bar'],
+    instructions: {
+      th: 'ห้อยตัวบนบาร์ ยกเข่าขึ้นจนชิดอก แล้วลงควบคุม',
+      en: 'Hang from bar, raise knees toward chest, lower controlled'
+    },
+    metValue: 4.0
+  },
+  {
+    id: 'bodyweight_squat',
+    name: { th: 'บอดี้เวท สควอท', en: 'Bodyweight Squat' },
+    primaryMuscles: ['Quadriceps', 'Glutes'],
+    secondaryMuscles: ['Hamstrings', 'Core'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'ยืนเท้าช่วงไหล่ งอเข่าลงจนต้นขาขนานพื้น แล้วยืนขึ้น',
+      en: 'Feet shoulder-width, squat until thighs parallel, stand back up'
+    },
+    metValue: 4.0
+  },
+  {
+    id: 'jump_squat',
+    name: { th: 'จัมพ์ สควอท', en: 'Jump Squat' },
+    primaryMuscles: ['Quadriceps', 'Glutes'],
+    secondaryMuscles: ['Calves', 'Hamstrings'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'สควอทลงแล้วกระโดดขึ้นเต็มที่ ลงนุ่มๆ กลับสู่ท่าสควอท',
+      en: 'Squat down, jump explosively, land softly back into squat'
+    },
+    metValue: 7.0
+  },
+  {
+    id: 'bodyweight_lunge',
+    name: { th: 'บอดี้เวท ลันจ์', en: 'Bodyweight Lunge' },
+    primaryMuscles: ['Quadriceps', 'Glutes'],
+    secondaryMuscles: ['Hamstrings', 'Calves'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'ก้าวขาไปข้างหน้า งอเข่าทั้งสองลงจนต้นขาหน้าขนานพื้น แล้วกลับ',
+      en: 'Step forward, lower both knees until front thigh is parallel, return'
+    },
+    metValue: 4.0
+  },
+  {
+    id: 'reverse_lunge_bw',
+    name: { th: 'รีเวิร์ส ลันจ์ (บอดี้เวท)', en: 'Reverse Lunge (Bodyweight)' },
+    primaryMuscles: ['Glutes', 'Quadriceps'],
+    secondaryMuscles: ['Hamstrings', 'Calves'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'ก้าวขาไปข้างหลัง งอเข่าลงจนต้นขาหน้าขนานพื้น แล้วดันกลับ',
+      en: 'Step back, lower until front thigh is parallel, drive back up'
+    },
+    metValue: 4.0
+  },
+  {
+    id: 'bulgarian_split_squat_bw',
+    name: { th: 'บัลแกเรีย สปลิต สควอท (บอดี้เวท)', en: 'Bulgarian Split Squat (Bodyweight)' },
+    primaryMuscles: ['Quadriceps', 'Glutes'],
+    secondaryMuscles: ['Hamstrings'],
+    equipment: ['Bodyweight', 'Bench'],
+    instructions: {
+      th: 'วางเท้าหลังบนม้านั่ง ขาหน้าสควอทลงจนต้นขาขนานพื้น แล้วขึ้น',
+      en: 'Rear foot on bench, lower front leg until thigh parallel, drive up'
+    },
+    metValue: 5.0
+  },
+  {
+    id: 'pistol_squat',
+    name: { th: 'พิสทอล สควอท', en: 'Pistol Squat' },
+    primaryMuscles: ['Quadriceps', 'Glutes'],
+    secondaryMuscles: ['Core', 'Calves'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'ยืนขาเดียว ยกอีกขาตรงไปข้างหน้า สควอทลงจนสุดแล้วยืนขึ้น',
+      en: 'Stand on one leg, extend other leg forward, squat all the way down and up'
+    },
+    metValue: 5.5
+  },
+  {
+    id: 'shrimp_squat',
+    name: { th: 'ชริมพ์ สควอท', en: 'Shrimp Squat' },
+    primaryMuscles: ['Quadriceps', 'Glutes'],
+    secondaryMuscles: ['Core'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'ยืนขาเดียว จับเท้าหลังไว้ งอเข่าลงจนเข่าหลังแตะพื้น แล้วยืนขึ้น',
+      en: 'One-leg squat holding rear foot, lower until rear knee touches floor, stand'
+    },
+    metValue: 5.5
+  },
+  {
+    id: 'cossack_squat',
+    name: { th: 'คอสแซค สควอท', en: 'Cossack Squat' },
+    primaryMuscles: ['Quadriceps', 'Glutes'],
+    secondaryMuscles: ['Inner Thighs', 'Hamstrings'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'ยืนเท้ากว้าง เลื่อนตัวไปข้างหนึ่ง งอเข่าลึก อีกขาตึง แล้วสลับ',
+      en: 'Wide stance, shift weight to one side into deep squat, other leg straight, alternate'
+    },
+    metValue: 4.5
+  },
+  {
+    id: 'wall_sit',
+    name: { th: 'วอล ซิท', en: 'Wall Sit' },
+    primaryMuscles: ['Quadriceps', 'Glutes'],
+    secondaryMuscles: ['Core'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'พิงหลังกับผนัง งอเข่า 90 องศา ค้างไว้จนครบเวลา',
+      en: 'Back against wall, knees bent 90 degrees, hold for time'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'single_leg_glute_bridge',
+    name: { th: 'ซิงเกิลเลก กลูต บริดจ์', en: 'Single-Leg Glute Bridge' },
+    primaryMuscles: ['Glutes', 'Hamstrings'],
+    secondaryMuscles: ['Core', 'Lower Back'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'นอนหงายชันเข่าข้างเดียว ยกสะโพกขึ้นด้วยขานั้น ค้างไว้ แล้วสลับ',
+      en: 'Lie on back, one knee bent, drive hip up with that leg, hold, switch'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'bodyweight_calf_raise',
+    name: { th: 'บอดี้เวท คาล์ฟ เรส', en: 'Bodyweight Calf Raise' },
+    primaryMuscles: ['Calves'],
+    secondaryMuscles: [],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'ยืนเขย่งปลายเท้าขึ้นสูงสุด ค้างไว้ แล้วลงช้า',
+      en: 'Stand and rise onto toes as high as possible, pause, lower slowly'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'single_leg_calf_raise',
+    name: { th: 'ซิงเกิลเลก คาล์ฟ เรส', en: 'Single-Leg Calf Raise' },
+    primaryMuscles: ['Calves'],
+    secondaryMuscles: [],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'ยืนขาเดียว เขย่งปลายเท้าขึ้นสูงสุดแล้วลงช้า แล้วสลับข้าง',
+      en: 'Stand on one leg, raise heel as high as possible, lower slowly, switch'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'sissy_squat',
+    name: { th: 'ซิสซี่ สควอท', en: 'Sissy Squat' },
+    primaryMuscles: ['Quadriceps'],
+    secondaryMuscles: ['Core'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'ยืนเขย่งปลายเท้า เอนเข่าลงข้างหน้าโดยสะโพกเหยียดตรง แล้วกลับขึ้น',
+      en: 'Rise on toes, lean back while bending knees, keep hips extended, return'
+    },
+    metValue: 4.5
+  },
+  {
+    id: 'box_jump',
+    name: { th: 'บ็อกซ์ จัมพ์', en: 'Box Jump' },
+    primaryMuscles: ['Quadriceps', 'Glutes'],
+    secondaryMuscles: ['Calves', 'Hamstrings'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'ย่อตัวแล้วกระโดดขึ้นกล่อง ลงนุ่มๆ ด้วยเท้าทั้งสอง',
+      en: 'Dip and jump onto box, land softly on both feet'
+    },
+    metValue: 8.0
+  },
+  {
+    id: 'broad_jump',
+    name: { th: 'บรอด จัมพ์', en: 'Broad Jump' },
+    primaryMuscles: ['Quadriceps', 'Glutes'],
+    secondaryMuscles: ['Hamstrings', 'Calves'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'ย่อตัวแล้วกระโดดไปข้างหน้าไกลที่สุด ลงนุ่มๆ',
+      en: 'Dip and jump forward as far as possible, land softly'
+    },
+    metValue: 8.0
+  },
+  {
+    id: 'tuck_jump',
+    name: { th: 'ทัค จัมพ์', en: 'Tuck Jump' },
+    primaryMuscles: ['Full Body'],
+    secondaryMuscles: ['Quadriceps', 'Glutes', 'Calves'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'กระโดดขึ้นชันเข่าทั้งสองแนบอก แล้วลงนุ่มๆ',
+      en: 'Jump and tuck both knees to chest, land softly'
+    },
+    metValue: 8.0
+  },
+  {
+    id: 'hollow_body_hold',
+    name: { th: 'ฮอลโลว์ บอดี้ โฮลด์', en: 'Hollow Body Hold' },
+    primaryMuscles: ['Abs', 'Core'],
+    secondaryMuscles: ['Hip Flexors'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'นอนหงาย ยกไหล่และขาขึ้นจากพื้น หลังส่วนล่างแนบพื้น ค้างไว้',
+      en: 'Lie on back, lift shoulders and legs, press lower back into floor, hold'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'hollow_rock',
+    name: { th: 'ฮอลโลว์ ร็อค', en: 'Hollow Rock' },
+    primaryMuscles: ['Abs', 'Core'],
+    secondaryMuscles: ['Hip Flexors'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'อยู่ในท่า hollow body แล้วแกว่งตัวไปข้างหน้า-หลังเบาๆ',
+      en: 'From hollow body hold, rock gently forward and back'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'bicycle_crunch',
+    name: { th: 'ไบซิเคิล ครันช์', en: 'Bicycle Crunch' },
+    primaryMuscles: ['Obliques', 'Abs'],
+    secondaryMuscles: ['Hip Flexors'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'นอนหงาย มือแตะหลังหัว หมุนลำตัวให้ข้อศอกไปหาเข่าตรงข้าม สลับไปมา',
+      en: 'Lie on back, hands behind head, rotate elbow toward opposite knee, alternate'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'mountain_climber',
+    name: { th: 'เมาน์เทน ไคลม์เมอร์', en: 'Mountain Climber' },
+    primaryMuscles: ['Core'],
+    secondaryMuscles: ['Shoulders', 'Quadriceps'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'ในท่าแพลงก์ ดึงเข่าสลับข้างเข้าหาอกให้เร็ว',
+      en: 'In plank, drive knees toward chest alternately at pace'
+    },
+    metValue: 6.0
+  },
+  {
+    id: 'flutter_kick',
+    name: { th: 'ฟลัตเตอร์ คิก', en: 'Flutter Kick' },
+    primaryMuscles: ['Abs', 'Core'],
+    secondaryMuscles: ['Hip Flexors'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'นอนหงาย ยกขาพ้นพื้นเล็กน้อย สลับขึ้น-ลงเบาๆ',
+      en: 'Lie on back, lift legs slightly, kick up and down alternately'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'scissor_kick',
+    name: { th: 'ซิสเซอร์ คิก', en: 'Scissor Kick' },
+    primaryMuscles: ['Abs', 'Core'],
+    secondaryMuscles: ['Hip Flexors'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'นอนหงาย ยกขาขึ้นตรง สลับกาง-ไขว้ขาเป็นกรรไกร',
+      en: 'Lie on back, legs raised, alternate crossing and opening in scissor motion'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'plank_up_down',
+    name: { th: 'แพลนก์ อัพ-ดาวน์', en: 'Plank Up-Down' },
+    primaryMuscles: ['Core', 'Triceps'],
+    secondaryMuscles: ['Shoulders', 'Chest'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'จากท่าแพลงก์ข้อศอก ดันตัวขึ้นเป็นแพลงก์แขนตึง แล้วลงสลับข้าง',
+      en: 'From forearm plank, press up to straight-arm plank, lower back down alternating'
+    },
+    metValue: 4.5
+  },
+  {
+    id: 'superman',
+    name: { th: 'ซูเปอร์แมน', en: 'Superman' },
+    primaryMuscles: ['Lower Back', 'Glutes'],
+    secondaryMuscles: ['Hamstrings', 'Shoulders'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'นอนคว่ำ ยกแขนและขาขึ้นพร้อมกัน ค้างไว้ แล้วผ่อน',
+      en: 'Lie face down, lift arms and legs together, hold, lower'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'windshield_wiper',
+    name: { th: 'วินด์ชิลด์ วายเปอร์', en: 'Windshield Wiper' },
+    primaryMuscles: ['Obliques', 'Core'],
+    secondaryMuscles: ['Lats', 'Hip Flexors'],
+    equipment: ['Pull-up Bar'],
+    instructions: {
+      th: 'ห้อยตัวบนบาร์ ยกขาขึ้นตรง แกว่งขาไปซ้าย-ขวาให้กว้าง',
+      en: 'Hang from bar, raise legs and swing side to side like wipers'
+    },
+    metValue: 5.5
+  },
+  {
+    id: 'dragon_flag',
+    name: { th: 'ดราก้อน แฟล็ก', en: 'Dragon Flag' },
+    primaryMuscles: ['Abs', 'Core'],
+    secondaryMuscles: ['Lats', 'Glutes'],
+    equipment: ['Bench', 'Bodyweight'],
+    instructions: {
+      th: 'นอนบนม้านั่ง จับขอบม้านั่ง ยกตัวและขาตรงขึ้น แล้วลดลงช้าๆ',
+      en: 'Lie on bench gripping edge, lift body and legs straight up, lower slowly'
+    },
+    metValue: 5.0
+  },
+  {
+    id: 'tuck_l_sit',
+    name: { th: 'ทัค แอล-ซิท', en: 'Tuck L-Sit' },
+    primaryMuscles: ['Core', 'Hip Flexors'],
+    secondaryMuscles: ['Abs', 'Triceps'],
+    equipment: ['Dip Bars'],
+    instructions: {
+      th: 'จับบาร์ขนาน ดันตัวขึ้น ชันเข่าแนบอก ค้างไว้',
+      en: 'On parallel bars, press up, tuck knees toward chest, hold'
+    },
+    metValue: 4.0
+  },
+  {
+    id: 'l_sit',
+    name: { th: 'แอล-ซิท', en: 'L-Sit' },
+    primaryMuscles: ['Core', 'Hip Flexors'],
+    secondaryMuscles: ['Abs', 'Triceps'],
+    equipment: ['Dip Bars'],
+    instructions: {
+      th: 'จับบาร์ขนาน ดันตัวขึ้น ยกขาตรงขนานพื้นเป็นรูปตัว L ค้างไว้',
+      en: 'On parallel bars, press up, hold legs straight parallel to floor in an L'
+    },
+    metValue: 4.5
+  },
+  {
+    id: 'side_plank_hip_dip',
+    name: { th: 'ไซด์ แพลนก์ ฮิป ดิป', en: 'Side Plank Hip Dip' },
+    primaryMuscles: ['Obliques', 'Core'],
+    secondaryMuscles: ['Glutes'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'ในท่าไซด์แพลงก์ ลดสะโพกลงแตะพื้นเบาๆ แล้วยกกลับขึ้น',
+      en: 'In side plank, lower hip toward floor, then lift back up'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'copenhagen_plank',
+    name: { th: 'โคเปนฮาเกน แพลนก์', en: 'Copenhagen Plank' },
+    primaryMuscles: ['Obliques', 'Core'],
+    secondaryMuscles: ['Inner Thighs', 'Glutes'],
+    equipment: ['Bench', 'Bodyweight'],
+    instructions: {
+      th: 'ในท่าไซด์แพลงก์ วางขาบนไว้บนม้านั่ง อีกขาตึง ยกสะโพกค้างไว้',
+      en: 'Side plank with top leg supported on bench, lift hips and hold'
+    },
+    metValue: 4.0
+  },
+  {
+    id: 'reverse_crunch',
+    name: { th: 'รีเวิร์ส ครันช์', en: 'Reverse Crunch' },
+    primaryMuscles: ['Abs', 'Core'],
+    secondaryMuscles: ['Hip Flexors'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'นอนหงาย มือวางข้างลำตัว ยกสะโพกและเข่ามาหาอก แล้วลงช้า',
+      en: 'Lie on back, hands by sides, curl hips and knees toward chest, lower slowly'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'jumping_jack',
+    name: { th: 'จัมปิ้งแจ็ค', en: 'Jumping Jack' },
+    primaryMuscles: ['Full Body'],
+    secondaryMuscles: ['Calves', 'Shoulders'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'กระโดดแยกขาและยกแขนขึ้นเหนือหัวสลับกับท่ายืนตรง',
+      en: 'Jump feet wide while raising arms overhead, return to standing'
+    },
+    metValue: 5.0
+  },
+  {
+    id: 'high_knees',
+    name: { th: 'ไฮ นีส์', en: 'High Knees' },
+    primaryMuscles: ['Full Body'],
+    secondaryMuscles: ['Core', 'Quadriceps', 'Calves'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'วิ่งอยู่กับที่ ยกเข่าขึ้นสูงระดับสะโพกสลับเร็วๆ',
+      en: 'Run in place driving knees to hip height alternately at pace'
+    },
+    metValue: 7.0
+  },
+  {
+    id: 'bear_crawl',
+    name: { th: 'แบร์ ครอว์ล', en: 'Bear Crawl' },
+    primaryMuscles: ['Full Body'],
+    secondaryMuscles: ['Core', 'Shoulders', 'Quadriceps'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'คลานสี่ขาเข่าพ้นพื้นเล็กน้อย เคลื่อนมือกับขาตรงข้ามกันไปข้างหน้า',
+      en: 'On hands and feet with knees off floor, crawl moving opposite hand and foot'
+    },
+    metValue: 6.0
+  },
+  {
+    id: 'crab_walk',
+    name: { th: 'แคร็บ วอล์ค', en: 'Crab Walk' },
+    primaryMuscles: ['Full Body'],
+    secondaryMuscles: ['Triceps', 'Glutes', 'Core'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'นอนหงายชันเข่า มือวางด้านหลัง ยกสะโพกขึ้นแล้วเดินด้วยมือและเท้า',
+      en: 'Reverse tabletop position, lift hips and walk on hands and feet'
+    },
+    metValue: 5.0
+  },
+  {
+    id: 'inchworm',
+    name: { th: 'อินช์เวิร์ม', en: 'Inchworm' },
+    primaryMuscles: ['Full Body'],
+    secondaryMuscles: ['Core', 'Hamstrings', 'Shoulders'],
+    equipment: ['Bodyweight'],
+    instructions: {
+      th: 'ยืนก้มแตะพื้น เดินมือไปหน้าเป็นท่าแพลงก์ แล้วเดินมือกลับมายืน',
+      en: 'Stand, fold forward to floor, walk hands out to plank, walk back and stand'
+    },
+    metValue: 4.5
+  },
 ];
 
 export const muscleGroups = [
