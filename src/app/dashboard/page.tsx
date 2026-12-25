@@ -8,6 +8,7 @@ import { getLastBackupAt } from '@/lib/storage';
 import { Button, Card, CardTitle } from '@/components/ui';
 import { formatDistanceToNow } from 'date-fns';
 import { BodyMeasurement } from '@/types';
+import { fmtWt, fromKg } from '@/lib/units';
 
 interface StatCardProps {
   title: string;
@@ -170,6 +171,7 @@ function EmptyState() {
 
 function LatestWorkout() {
   const { userData } = useStore();
+  const unit = userData.unit;
   const latestWorkout = userData.workouts[0];
 
   if (!latestWorkout) return null;
@@ -192,7 +194,7 @@ function LatestWorkout() {
               <p className="font-medium text-slate-900 dark:text-white">{exercise.name.en}</p>
               <p className="text-sm text-slate-500 dark:text-slate-400">
                 {exercise.sets.filter(s => s.completed).length} sets •{' '}
-                {exercise.sets.reduce((sum, s) => sum + (s.completed ? s.weight * s.reps : 0), 0)} kg volume
+                {fmtWt(exercise.sets.reduce((sum, s) => sum + (s.completed ? s.weight * s.reps : 0), 0), unit).toLocaleString()} {unit} volume
               </p>
             </div>
           </div>
@@ -242,6 +244,7 @@ function QuickActions() {
 
 function PersonalRecords() {
   const { userData } = useStore();
+  const unit = userData.unit;
 
   // Best e1RM (Epley formula), heaviest single, and best set volume per exercise.
   const prMap = new Map<string, { name: string; heaviest: number; bestVolume: number; e1rm: number }>();
@@ -286,10 +289,10 @@ function PersonalRecords() {
             </div>
             <div className="text-right shrink-0">
               <p className="font-semibold text-slate-900 dark:text-white">
-                {Math.round(pr.e1rm)} kg <span className="text-xs font-medium text-slate-400 dark:text-slate-500">e1RM</span>
+                {fmtWt(pr.e1rm, unit)} {unit} <span className="text-xs font-medium text-slate-400 dark:text-slate-500">e1RM</span>
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Heaviest {pr.heaviest} kg · Vol {pr.bestVolume.toLocaleString()} kg
+                Heaviest {fmtWt(pr.heaviest, unit)} {unit} · Vol {fmtWt(pr.bestVolume, unit).toLocaleString()} {unit}
               </p>
             </div>
           </div>
@@ -305,6 +308,7 @@ function PersonalRecords() {
 export default function DashboardPage() {
   const { userData, refreshData, isWorkoutActive, currentWorkout, repeatLastWorkout, allExercises } = useStore();
   const router = useRouter();
+  const unit = userData.unit;
   const [now] = useState(() => Date.now());
   const lastBackup = useSyncExternalStore<number | null | undefined>(
     subscribeBackup,
@@ -581,10 +585,10 @@ export default function DashboardPage() {
         />
         <StatCard
           title="Total Volume"
-          value={stats.totalVolume.toLocaleString()}
-          subtitle="kg×reps"
+          value={fmtWt(stats.totalVolume, unit).toLocaleString()}
+          subtitle={`${unit}×reps`}
           icon="📊"
-          trend={{ value: stats.recentVolume - stats.priorVolume, label: 'vs last week' }}
+          trend={{ value: fmtWt(stats.recentVolume - stats.priorVolume, unit), label: 'vs last week' }}
           href="/dashboard/progress"
         />
         <StatCard
@@ -602,7 +606,7 @@ export default function DashboardPage() {
         <Card variant="outlined" padding="md">
           <CardTitle className="mb-1">Volume · Last 14 Days</CardTitle>
           <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-            {stats.daily14.reduce((a, d) => a + d.volume, 0).toLocaleString()} kg total
+            {fmtWt(stats.daily14.reduce((a, d) => a + d.volume, 0), unit).toLocaleString()} {unit} total
           </p>
           <div className="flex items-end gap-1.5 h-32" role="img" aria-label="Daily workout volume for the last 14 days">
             {stats.daily14.map((d) => (
@@ -610,7 +614,7 @@ export default function DashboardPage() {
                 key={d.key}
                 className="flex-1 rounded-t bg-emerald-500/85 transition-colors hover:bg-emerald-400"
                 style={{ height: `${maxDaily ? Math.max((d.volume / maxDaily) * 100, d.volume > 0 ? 4 : 0) : 0}%` }}
-                title={`${new Date(d.key).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · ${d.volume.toLocaleString()} kg`}
+                title={`${new Date(d.key).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · ${fmtWt(d.volume, unit).toLocaleString()} ${unit}`}
               />
             ))}
           </div>
@@ -637,7 +641,7 @@ export default function DashboardPage() {
                 <div key={m.name}>
                   <div className="mb-1 flex items-center justify-between text-xs">
                     <span className="font-medium text-slate-700 dark:text-slate-300">{m.name}</span>
-                    <span className="text-slate-500 dark:text-slate-400">{m.volume.toLocaleString()} kg</span>
+                    <span className="text-slate-500 dark:text-slate-400">{fmtWt(m.volume, unit).toLocaleString()} {unit}</span>
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                     <div
@@ -665,7 +669,7 @@ export default function DashboardPage() {
             <p className="text-sm text-slate-500 dark:text-slate-400 mb-2">Since your first measurement</p>
             {hasMeasurements ? (
               <div>
-                <TrendRow label="Body Weight" series={measureSeries.weight} unit="kg" className="text-emerald-500" />
+                <TrendRow label="Body Weight" series={measureSeries.weight.map(s => ({ v: fromKg(s.v, unit) }))} unit={unit} className="text-emerald-500" />
                 <TrendRow label="Body Fat" series={measureSeries.bodyFat} unit="%" className="text-blue-500" />
                 <TrendRow label="Waist" series={measureSeries.waist} unit="cm" className="text-purple-500" />
               </div>

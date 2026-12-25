@@ -3,11 +3,12 @@
 import { useState } from 'react';
 import { useStore } from '@/lib/store';
 import { exportData, importData, clearAllData } from '@/lib/storage';
+import { toKg } from '@/lib/units';
 import { Button, Card, CardTitle, CardDescription, Input } from '@/components/ui';
 import { BodyMeasurement } from '@/types';
 
 export default function SettingsPage() {
-  const { userData, setTheme, refreshData, addBodyMeasurement } = useStore();
+  const { userData, setTheme, setUnit, refreshData, addBodyMeasurement } = useStore();
   const [exporting, setExporting] = useState(false);
   const [importing, setImporting] = useState(false);
   const [importFile, setImportFile] = useState<File | null>(null);
@@ -69,7 +70,9 @@ export default function SettingsPage() {
   };
 
   const handleSaveMeasurement = async () => {
-    const weight = measurement.weight.trim() ? parseFloat(measurement.weight) : undefined;
+    const weightInput = measurement.weight.trim() ? parseFloat(measurement.weight) : undefined;
+    // Input is typed in the display unit; stored values are always kg.
+    const weight = weightInput !== undefined && !Number.isNaN(weightInput) ? toKg(weightInput, userData.unit) : undefined;
     const waist = measurement.waist.trim() ? parseFloat(measurement.waist) : undefined;
     const bodyFat = measurement.bodyFat.trim() ? parseFloat(measurement.bodyFat) : undefined;
 
@@ -80,7 +83,7 @@ export default function SettingsPage() {
       const entry: BodyMeasurement = {
         id: `measurement-${Date.now()}`,
         date: Date.now(),
-        ...(weight !== undefined && !Number.isNaN(weight) ? { weight } : {}),
+        ...(weight !== undefined ? { weight } : {}),
         ...(waist !== undefined && !Number.isNaN(waist) ? { waist } : {}),
         ...(bodyFat !== undefined && !Number.isNaN(bodyFat) ? { bodyFat } : {}),
       };
@@ -141,6 +144,27 @@ export default function SettingsPage() {
                 className="flex-1"
               >
                 💻 System
+              </Button>
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">
+              Weight Unit
+            </label>
+            <div className="flex gap-2">
+              <Button
+                variant={userData.unit === 'kg' ? 'primary' : 'secondary'}
+                onClick={() => setUnit('kg')}
+                className="flex-1"
+              >
+                Kilograms (kg)
+              </Button>
+              <Button
+                variant={userData.unit === 'lb' ? 'primary' : 'secondary'}
+                onClick={() => setUnit('lb')}
+                className="flex-1"
+              >
+                Pounds (lb)
               </Button>
             </div>
           </div>
@@ -207,7 +231,7 @@ export default function SettingsPage() {
               type="number"
               step="0.1"
               min="0"
-              placeholder="Weight (kg)"
+              placeholder={`Weight (${userData.unit})`}
               value={measurement.weight}
               onChange={(e) => setMeasurement({ ...measurement, weight: e.target.value })}
               disabled={savingMeasurement}

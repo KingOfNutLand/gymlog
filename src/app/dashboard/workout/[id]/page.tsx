@@ -6,11 +6,13 @@ import { useStore } from '@/lib/store';
 import { getWorkoutSession } from '@/lib/storage';
 import { Button, Card, CardTitle } from '@/components/ui';
 import { WorkoutSession } from '@/types';
+import { fmtWt } from '@/lib/units';
 
 export default function WorkoutDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const { userData } = useStore();
+  const unit = userData.unit;
   const [workout, setWorkout] = useState<WorkoutSession | null>(null);
   const [isRunning, setIsRunning] = useState(false);
   const [remainingTime, setRemainingTime] = useState(0);
@@ -165,7 +167,7 @@ export default function WorkoutDetailPage() {
         <StatCard title="Duration" value={`${workout.duration || 0} min`} icon="⏱️" />
         <StatCard title="Exercises" value={workout.exercises.length} icon="🏋️" />
         <StatCard title="Completed Sets" value={totalSets} icon="✅" />
-        <StatCard title="Total Volume" value={`${totalVolume.toLocaleString()} kg`} icon="📊" />
+        <StatCard title="Total Volume" value={`${fmtWt(totalVolume, unit).toLocaleString()} ${unit}`} icon="📊" />
         <StatCard title="Calories (est.)" value={workout.estimatedCalories || 0} icon="🔥" />
         <StatCard title="Notes" value={workout.notes ? '✓' : '–'} icon="📝" />
       </div>
@@ -195,7 +197,7 @@ export default function WorkoutDetailPage() {
               <div className="text-right shrink-0">
                 <p className="text-sm text-slate-500 dark:text-slate-400">Volume</p>
                 <p className="font-bold text-emerald-600 dark:text-emerald-400">
-                  {exercise.sets.filter(s => s.completed).reduce((sum, s) => sum + s.weight * s.reps, 0).toLocaleString()}
+                  {fmtWt(exercise.sets.filter(s => s.completed).reduce((sum, s) => sum + s.weight * s.reps, 0), unit).toLocaleString()}
                 </p>
               </div>
             </div>
@@ -213,7 +215,7 @@ export default function WorkoutDetailPage() {
                     <th className="pb-2 pr-4 w-12">#Set</th>
                     <th className="pb-2 pr-4 text-center">Status</th>
                     <th className="pb-2 pr-4 text-center">Reps</th>
-                    <th className="pb-2 pr-4 text-center">Weight (kg)</th>
+                    <th className="pb-2 pr-4 text-center">Weight ({unit})</th>
                     <th className="pb-2 pr-4 text-center">RPE</th>
                     <th className="pb-2 text-center">Volume</th>
                   </tr>
@@ -234,10 +236,10 @@ export default function WorkoutDetailPage() {
                         )}
                       </td>
                       <td className="py-2 text-center font-mono">{set.reps}</td>
-                      <td className="py-2 text-center font-mono">{set.weight} kg</td>
+                      <td className="py-2 text-center font-mono">{fmtWt(set.weight, unit)} {unit}</td>
                       <td className="py-2 text-center">{set.rpe || '–'}</td>
                       <td className="py-2 text-center font-mono font-semibold text-emerald-600 dark:text-emerald-400">
-                        {set.completed && set.weight > 0 ? (set.weight * set.reps).toLocaleString() : '–'}
+                        {set.completed && set.weight > 0 ? fmtWt(set.weight * set.reps, unit).toLocaleString() : '–'}
                       </td>
                     </tr>
                   ))}

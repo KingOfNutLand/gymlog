@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useStore } from '@/lib/store';
 import { Button, Card, CardTitle, Select } from '@/components/ui';
+import { fmtWt, fromKg } from '@/lib/units';
 
 type TimeRange = 'week' | 'month' | 'quarter' | 'year' | 'all';
 
@@ -31,6 +32,7 @@ const CHART_COLORS: Record<string, string> = {
 
 export default function ProgressPage() {
   const { userData } = useStore();
+  const unit = userData.unit;
   const [timeRange, setTimeRange] = useState<TimeRange>('month');
   const [selectedExercise, setSelectedExercise] = useState<string>('');
   const [showAllExercises, setShowAllExercises] = useState(false);
@@ -133,9 +135,9 @@ export default function ProgressPage() {
   const weightData = useMemo(() => {
     return userData.bodyMeasurements
       .filter(m => m.weight !== undefined)
-      .map(m => ({ date: m.date, value: m.weight! }))
+      .map(m => ({ date: m.date, value: fromKg(m.weight!, unit) }))
       .sort((a, b) => a.date - b.date);
-  }, [userData.bodyMeasurements]);
+  }, [userData.bodyMeasurements, unit]);
 
   const waistData = useMemo(() => {
     return userData.bodyMeasurements
@@ -202,7 +204,7 @@ export default function ProgressPage() {
         />
         <StatCard
           title="Total Volume"
-          value={`${workouts.reduce((sum, w) => sum + w.totalVolume, 0).toLocaleString()} kg`}
+          value={`${fmtWt(workouts.reduce((sum, w) => sum + w.totalVolume, 0), unit).toLocaleString()} ${unit}`}
           icon="📊"
         />
         <StatCard
@@ -228,8 +230,8 @@ export default function ProgressPage() {
             {weightData.length > 0 && (
               <MeasurementChart
                 data={weightData}
-                title="Body Weight (kg)"
-                unit="kg"
+                title={`Body Weight (${unit})`}
+                unit={unit}
                 color="emerald"
               />
             )}
@@ -307,6 +309,7 @@ function StatCard({ title, value, icon }: { title: string; value: string | numbe
 }
 
 function VolumeChart({ data }: { data: VolumeDataPoint[] }) {
+  const unit = useStore((s) => s.userData.unit);
   if (data.length === 0) {
     return <p className="text-center text-slate-500 dark:text-slate-400 py-8">No data</p>;
   }
@@ -317,8 +320,8 @@ function VolumeChart({ data }: { data: VolumeDataPoint[] }) {
     <div className="relative h-64">
       {/* Y-axis labels */}
       <div className="absolute left-0 top-0 bottom-12 flex flex-col justify-between pr-2 text-xs text-slate-500 dark:text-slate-400">
-        <span>{maxVolume.toLocaleString()}</span>
-        <span>{(maxVolume / 2).toLocaleString()}</span>
+        <span>{fmtWt(maxVolume, unit).toLocaleString()}</span>
+        <span>{fmtWt(maxVolume / 2, unit).toLocaleString()}</span>
         <span>0</span>
       </div>
 
@@ -332,7 +335,7 @@ function VolumeChart({ data }: { data: VolumeDataPoint[] }) {
                 height: `${maxVolume > 0 ? (point.volume / maxVolume) * 100 : 0}%`,
                 minHeight: point.volume > 0 ? '4px' : '0'
               }}
-              title={`${point.volume.toLocaleString()} kg`}
+              title={`${fmtWt(point.volume, unit).toLocaleString()} ${unit}`}
             />
             <span className="text-xs text-slate-500 dark:text-slate-400 mt-1 transform -translate-x-1/2 left-1/2 relative whitespace-nowrap">
               {new Date(point.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
@@ -343,7 +346,7 @@ function VolumeChart({ data }: { data: VolumeDataPoint[] }) {
 
       {/* Legend */}
       <div className="absolute bottom-0 left-16 right-4 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-        <span>Volume (kg)</span>
+        <span>Volume ({unit})</span>
         <span>Sessions</span>
       </div>
     </div>
@@ -407,17 +410,18 @@ function MeasurementChart({ data, title, unit, color }: {
 }
 
 function ExerciseDetailChart({ data }: { data: ExerciseProgress }) {
+  const unit = useStore((s) => s.userData.unit);
   return (
     <div className="space-y-6">
       {/* Summary */}
       <div className="grid grid-cols-3 gap-4">
         <div className="text-center p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/20">
           <p className="text-sm text-slate-500 dark:text-slate-400">Max Weight</p>
-          <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{data.maxWeight} kg</p>
+          <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{fmtWt(data.maxWeight, unit)} {unit}</p>
         </div>
         <div className="text-center p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20">
           <p className="text-sm text-slate-500 dark:text-slate-400">Max Volume</p>
-          <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{data.maxVolume.toLocaleString()}</p>
+          <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{fmtWt(data.maxVolume, unit).toLocaleString()}</p>
         </div>
         <div className="text-center p-4 rounded-xl bg-purple-50 dark:bg-purple-900/20">
           <p className="text-sm text-slate-500 dark:text-slate-400">Max Reps</p>
@@ -429,7 +433,7 @@ function ExerciseDetailChart({ data }: { data: ExerciseProgress }) {
       <div>
         <h4 className="font-medium text-slate-900 dark:text-white mb-3">Weight Over Time</h4>
         <ProgressLineChart
-          data={data.data.map(d => ({ date: d.date, value: d.weight }))}
+          data={data.data.map(d => ({ date: d.date, value: fromKg(d.weight, unit) }))}
           color="emerald"
         />
       </div>
@@ -438,7 +442,7 @@ function ExerciseDetailChart({ data }: { data: ExerciseProgress }) {
       <div>
         <h4 className="font-medium text-slate-900 dark:text-white mb-3">Volume Over Time</h4>
         <ProgressLineChart
-          data={data.data.map(d => ({ date: d.date, value: d.volume }))}
+          data={data.data.map(d => ({ date: d.date, value: fromKg(d.volume, unit) }))}
           color="blue"
         />
       </div>
@@ -461,9 +465,9 @@ function ExerciseDetailChart({ data }: { data: ExerciseProgress }) {
               {data.data.slice(-10).reverse().map((set, i) => (
                 <tr key={i} className="border-b border-slate-100 dark:border-slate-800">
                   <td className="py-2">{new Date(set.date).toLocaleDateString('en-US')}</td>
-                  <td className="py-2 text-center font-mono">{set.weight} kg</td>
+                  <td className="py-2 text-center font-mono">{fmtWt(set.weight, unit)} {unit}</td>
                   <td className="py-2 text-center font-mono">{set.reps}</td>
-                  <td className="py-2 text-center font-mono font-semibold text-emerald-600 dark:text-emerald-400">{set.volume.toLocaleString()}</td>
+                  <td className="py-2 text-center font-mono font-semibold text-emerald-600 dark:text-emerald-400">{fmtWt(set.volume, unit).toLocaleString()}</td>
                   <td className="py-2 text-center">{set.rpe || '–'}</td>
                 </tr>
               ))}
@@ -522,6 +526,7 @@ function ProgressLineChart({ data, color }: { data: { date: number; value: numbe
 }
 
 function ExerciseSummaryCard({ prog, onClick }: { prog: ExerciseProgress; onClick: () => void }) {
+  const unit = useStore((s) => s.userData.unit);
   const latestSession = prog.data[prog.data.length - 1];
   const firstSession = prog.data[0];
   const weightChange = latestSession.weight - firstSession.weight;
@@ -544,21 +549,21 @@ function ExerciseSummaryCard({ prog, onClick }: { prog: ExerciseProgress; onClic
 
       <div className="mt-4 grid grid-cols-2 gap-4 text-center">
         <div className="p-3 rounded-lg bg-slate-100 dark:bg-slate-800">
-          <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{prog.maxWeight} kg</p>
+          <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{fmtWt(prog.maxWeight, unit)} {unit}</p>
           <p className="text-xs text-slate-500 dark:text-slate-400">Max Weight</p>
         </div>
         <div className="p-3 rounded-lg bg-slate-100 dark:bg-slate-800">
-          <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{prog.maxVolume.toLocaleString()}</p>
+          <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{fmtWt(prog.maxVolume, unit).toLocaleString()}</p>
           <p className="text-xs text-slate-500 dark:text-slate-400">Max Volume</p>
         </div>
       </div>
 
       <div className="mt-3 flex items-center gap-4 text-sm">
         <span className={weightChange >= 0 ? 'text-emerald-600' : 'text-red-600'}>
-          {weightChange >= 0 ? '↑' : '↓'} {Math.abs(weightChange)} kg
+          {weightChange >= 0 ? '↑' : '↓'} {fmtWt(Math.abs(weightChange), unit)} {unit}
         </span>
         <span className={volumeChange >= 0 ? 'text-emerald-600' : 'text-red-600'}>
-          {volumeChange >= 0 ? '↑' : '↓'} {Math.abs(volumeChange)} vol
+          {volumeChange >= 0 ? '↑' : '↓'} {fmtWt(Math.abs(volumeChange), unit)} vol
         </span>
       </div>
     </button>
@@ -566,6 +571,7 @@ function ExerciseSummaryCard({ prog, onClick }: { prog: ExerciseProgress; onClic
 }
 
 function PersonalRecordsTable({ progress }: { progress: ExerciseProgress[] }) {
+  const unit = useStore((s) => s.userData.unit);
   const prs = progress
     .filter(p => p.data.length > 0)
     .map(p => {
@@ -599,13 +605,13 @@ function PersonalRecordsTable({ progress }: { progress: ExerciseProgress[] }) {
               <td className="py-3 font-medium text-slate-500 dark:text-slate-400">{index + 1}</td>
               <td className="py-3 font-medium text-slate-900 dark:text-white">{pr.exerciseName.en}</td>
               <td className="py-3 text-center font-mono font-semibold text-emerald-600 dark:text-emerald-400">
-                {pr.maxWeightSet.weight} kg × {pr.maxWeightSet.reps}
+                {fmtWt(pr.maxWeightSet.weight, unit)} {unit} × {pr.maxWeightSet.reps}
               </td>
               <td className="py-3 text-center font-mono font-semibold text-blue-600 dark:text-blue-400">
-                {pr.maxVolumeSet.volume.toLocaleString()}
+                {fmtWt(pr.maxVolumeSet.volume, unit).toLocaleString()}
               </td>
               <td className="py-3 text-center font-mono font-semibold text-purple-600 dark:text-purple-400">
-                {pr.maxRepsSet.reps} @ {pr.maxRepsSet.weight} kg
+                {pr.maxRepsSet.reps} @ {fmtWt(pr.maxRepsSet.weight, unit)} {unit}
               </td>
               <td className="py-3 text-center text-slate-500 dark:text-slate-400">
                 {new Date(pr.maxWeightSet.date).toLocaleDateString('en-US')}

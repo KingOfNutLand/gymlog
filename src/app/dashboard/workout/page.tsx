@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { fmtWt, toKg } from '@/lib/units';
 import { useStore } from '@/lib/store';
 import { Button, Card, CardTitle, Input, Select } from '@/components/ui';
 import { WorkoutDay, WorkoutExercise, WorkoutSet } from '@/types';
@@ -64,6 +65,7 @@ export default function WorkoutPage() {
     allExercises,
   } = useStore();
   const workoutDays = userData.workoutDays;
+  const unit = userData.unit;
   
   const [showExerciseModal, setShowExerciseModal] = useState(false);
   const [showDayModal, setShowDayModal] = useState(false);
@@ -193,7 +195,7 @@ export default function WorkoutPage() {
                       </p>
                     </div>
                     <span className="text-sm text-emerald-600 dark:text-emerald-400 font-medium">
-                      {workout.totalVolume.toLocaleString()} vol
+                      {fmtWt(workout.totalVolume, unit).toLocaleString()} vol
                     </span>
                   </div>
                 );
@@ -379,7 +381,7 @@ export default function WorkoutPage() {
             <span>🔢</span> {totalSets} sets
           </span>
           <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-            <span>📊</span> {totalVolume.toLocaleString()} vol
+            <span>📊</span> {fmtWt(totalVolume, unit).toLocaleString()} vol
           </span>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -624,6 +626,7 @@ function ExerciseItem({
   onStartRestTimer: (exerciseId: string, setId: string, seconds?: number) => void;
   onSetNotes: (notes: string) => void;
 }) {
+  const unit = useStore((s) => s.userData.unit);
   const completedSets = exercise.sets.filter(s => s.completed).length;
   const totalVolume = exercise.sets.filter(s => s.completed).reduce((sum, s) => sum + s.weight * s.reps, 0);
   const [editingNotes, setEditingNotes] = useState<string | null>(null);
@@ -641,7 +644,7 @@ function ExerciseItem({
             <h3 className="font-semibold text-slate-900 dark:text-white truncate">{exercise.name.en}</h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-2">
               <span>{completedSets}/{exercise.sets.length} sets</span>
-              {totalVolume > 0 && <span className="text-emerald-600 dark:text-emerald-400 font-medium">• {totalVolume.toLocaleString()} vol</span>}
+              {totalVolume > 0 && <span className="text-emerald-600 dark:text-emerald-400 font-medium">• {fmtWt(totalVolume, unit).toLocaleString()} vol</span>}
             </p>
           </div>
         </div>
@@ -733,6 +736,7 @@ function SetRow({
   const [weight, setWeight] = useState(set.weight);
   const [rpe, setRpe] = useState(set.rpe || '');
   const [completed, setCompleted] = useState(set.completed);
+  const unit = useStore((s) => s.userData.unit);
 
   const handleChange = (field: 'reps' | 'weight' | 'rpe' | 'completed', value: number | string | boolean) => {
     const updates: Partial<WorkoutSet> = { [field]: value };
@@ -778,14 +782,14 @@ function SetRow({
         </div>
         
         <div className="w-24">
-          <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Weight (kg)</label>
+          <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Weight ({unit})</label>
           <input
             type="number"
             min="0"
             max="500"
             step="0.5"
-            value={weight}
-            onChange={(e) => handleChange('weight', parseFloat(e.target.value) || 0)}
+            value={fmtWt(weight, unit)}
+            onChange={(e) => handleChange('weight', toKg(parseFloat(e.target.value) || 0, unit))}
             className="w-full px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-center focus:outline-none focus:ring-2 focus:ring-emerald-500"
           />
         </div>
@@ -806,7 +810,7 @@ function SetRow({
         <div className="w-24">
           <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Volume</label>
           <div className="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-center text-sm font-mono text-emerald-600 dark:text-emerald-400 border border-slate-200 dark:border-slate-700">
-            {completed && weight > 0 ? (weight * reps).toLocaleString() : '–'}
+            {completed && weight > 0 ? fmtWt(weight * reps, unit).toLocaleString() : '–'}
           </div>
         </div>
 
