@@ -72,6 +72,8 @@ export interface UserData {
   /** Always 'en'; kept for backup-file compatibility with older exports. */
   language: 'en';
   theme: 'light' | 'dark' | 'system';
+  /** Display unit for weights; stored values are always kg. */
+  unit: 'kg' | 'lb';
 }
 
 export interface ExerciseFilters {

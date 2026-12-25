@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import { UserData, WorkoutSession, BodyMeasurement, Exercise, WorkoutSet, WorkoutExercise, WorkoutDay } from '@/types';
 import { exercises } from '@/lib/exercises';
 import { getUserData, saveUserData, addWorkoutSession, addBodyMeasurement, addCustomExercise, updateCustomExercise, deleteCustomExercise, addWorkoutDay, deleteWorkoutDay } from '@/lib/storage';
+import { buildSampleData } from '@/lib/sampleData';
 
 interface StoreState {
   userData: UserData;
@@ -13,6 +14,8 @@ interface StoreState {
   workoutAccumulatedMs: number;
   workoutLastResumeAt: number | null;
   setTheme: (theme: UserData['theme']) => void;
+  repeatLastWorkout: () => void;
+  loadSampleData: () => Promise<void>;
   startWorkout: (workoutDayId?: string) => void;
   toggleWorkoutTimer: () => void;
   endWorkout: () => Promise<WorkoutSession | null>;
@@ -75,6 +78,7 @@ export const useStore = create<StoreState>()(
         bodyMeasurements: [],
         language: 'en',
         theme: 'system',
+        unit: 'kg',
       },
       currentWorkout: null,
       isWorkoutActive: false,
@@ -90,6 +94,51 @@ export const useStore = create<StoreState>()(
         saveUserData(newUserData);
         return { userData: newUserData };
       }),
+
+      repeatLastWorkout: () => {
+        const { userData, isWorkoutActive } = get();
+        if (isWorkoutActive) return;
+        const last = userData.workouts[0];
+        if (!last || last.exercises.length === 0) return;
+
+        set({
+          currentWorkout: {
+            id: generateId(),
+            workoutDayId: last.workoutDayId,
+            startedAt: Date.now(),
+            // Same exercises and loads as last time; sets start unticked.
+            exercises: last.exercises.map((ex, i) => ({
+              id: generateId(),
+              exerciseId: ex.exerciseId,
+              name: ex.name,
+              sets: ex.sets.map((s, j) => ({
+                id: generateId(),
+                exerciseId: ex.exerciseId,
+                reps: s.reps,
+                weight: s.weight,
+                completed: false,
+                order: j,
+              })),
+              order: i,
+            })),
+            totalVolume: 0,
+            totalSets: 0,
+            estimatedCalories: 0,
+          },
+          isWorkoutActive: true,
+          workoutStartTime: Date.now(),
+          workoutTimerRunning: false,
+          workoutAccumulatedMs: 0,
+          workoutLastResumeAt: null,
+        });
+      },
+
+      loadSampleData: async () => {
+        // Sample replaces history only; the user's own exercises and settings survive.
+        const merged: UserData = { ...(await getUserData()), ...buildSampleData(Date.now()) };
+        await saveUserData(merged);
+        set({ userData: merged });
+      },
 
       startWorkout: (workoutDayId) => {
         const newWorkout: WorkoutSession = {
@@ -380,7 +429,7 @@ export const useStore = create<StoreState>()(
       },
 
       resetStore: () => set({
-        userData: { workouts: [], workoutDays: [], customExercises: [], bodyMeasurements: [], language: 'en', theme: 'system' },
+        userData: { workouts: [], workoutDays: [], customExercises: [], bodyMeasurements: [], language: 'en', theme: 'system', unit: 'kg' },
         currentWorkout: null,
         isWorkoutActive: false,
         workoutStartTime: null,

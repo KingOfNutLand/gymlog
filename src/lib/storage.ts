@@ -62,7 +62,22 @@ const DEFAULT_USER_DATA: UserData = {
   bodyMeasurements: [],
   language: 'en',
   theme: 'system',
+  unit: 'kg',
 };
+
+// ---------- Backup reminder ----------
+
+const BACKUP_KEY = 'gymlog-last-backup';
+
+/** Timestamp of the last export/import; localStorage so it survives IndexedDB clears. */
+export function getLastBackupAt(): number | null {
+  const ts = Number(localStorage.getItem(BACKUP_KEY));
+  return ts > 0 ? ts : null;
+}
+
+export function markBackedUp(ts = Date.now()): void {
+  localStorage.setItem(BACKUP_KEY, String(ts));
+}
 
 export async function getUserData(): Promise<UserData> {
   const db = await getDB();
@@ -238,7 +253,8 @@ export async function exportData(): Promise<string> {
     workouts,
     measurements,
   };
-  
+
+  markBackedUp();
   return JSON.stringify(exportData, null, 2);
 }
 
@@ -272,6 +288,7 @@ export async function importData(json: string): Promise<void> {
   }
   
   await tx.done;
+  markBackedUp();
 }
 
 export async function clearAllData(): Promise<void> {
@@ -282,5 +299,7 @@ export async function clearAllData(): Promise<void> {
   await tx.objectStore('bodyMeasurements').clear();
   await tx.objectStore('exercises').clear();
   await tx.done;
+  // Wiping the data also wipes anything previously backed up.
+  localStorage.removeItem(BACKUP_KEY);
   dbPromise = null;
 }

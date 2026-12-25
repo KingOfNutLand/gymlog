@@ -1,10 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useStore } from '@/lib/store';
+import { getLastBackupAt } from '@/lib/storage';
 import { Button, Card, CardTitle } from '@/components/ui';
 import { formatDistanceToNow } from 'date-fns';
+import { BodyMeasurement } from '@/types';
 
 interface StatCardProps {
   title: string;
@@ -47,7 +50,91 @@ function StatCard({ title, value, subtitle, icon, trend, href }: StatCardProps) 
   );
 }
 
+/** Minimal line chart; stroke follows the parent's text color via currentColor. */
+function Sparkline({ values, className = '' }: { values: number[]; className?: string }) {
+  if (values.length < 2) return null;
+  const max = Math.max(...values);
+  const min = Math.min(...values);
+  const span = max - min;
+  const points = values
+    .map((v, i) => {
+      const x = (i / (values.length - 1)) * 100;
+      const y = span === 0 ? 15 : 26 - ((v - min) / span) * 22;
+      return `${x},${y}`;
+    })
+    .join(' ');
+  return (
+    <svg
+      viewBox="0 0 100 30"
+      preserveAspectRatio="none"
+      className={`h-6 w-full ${className}`}
+      aria-hidden="true"
+    >
+      <polyline
+        points={points}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
+
+const fmtNum = (v: number, decimals: number) => String(Number(v.toFixed(decimals)));
+
+// Backup status lives in localStorage; undefined on the server, null = never backed up.
+const subscribeBackup = () => () => {};
+const getBackupClient = () => getLastBackupAt();
+const getBackupServer = () => undefined;
+
+/** One metric row: latest value, sparkline, change since first measurement. */
+function TrendRow({ label, series, unit, className = '', decimals = 1 }: {
+  label: string;
+  series: { v: number }[];
+  unit: string;
+  className?: string;
+  decimals?: number;
+}) {
+  if (series.length === 0) return null;
+  const latest = series[series.length - 1].v;
+  const delta = Math.round((latest - series[0].v) * 10) / 10;
+
+  return (
+    <div className="py-2.5 border-b border-slate-100 dark:border-slate-800 last:border-0">
+      <div className="flex items-center justify-between gap-3">
+        <span className="font-medium text-slate-900 dark:text-white">{label}</span>
+        <span className="font-bold text-slate-900 dark:text-white">
+          {fmtNum(latest, decimals)} {unit}
+        </span>
+      </div>
+      <div className="mt-1.5 flex items-center gap-3">
+        <Sparkline values={series.map((s) => s.v)} className={`flex-1 ${className}`} />
+        <span
+          className="shrink-0 text-xs text-slate-500 dark:text-slate-400"
+          title="Change since your first measurement"
+        >
+          {delta > 0 ? '↑' : delta < 0 ? '↓' : '→'} {fmtNum(Math.abs(delta), decimals)} {unit}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function EmptyState() {
+  const loadSampleData = useStore((s) => s.loadSampleData);
+  const [loadingSample, setLoadingSample] = useState(false);
+
+  const handleLoadSample = async () => {
+    if (!confirm('Load 8 weeks of sample workout history? This replaces your current workout days.')) return;
+    setLoadingSample(true);
+    try {
+      await loadSampleData();
+    } finally {
+      setLoadingSample(false);
+    }
+  };
+
   return (
     <Card variant="outlined" padding="lg" className="text-center">
       <div className="text-6xl mb-4">🏋️</div>
@@ -63,6 +150,13 @@ function EmptyState() {
         </Button>
       </Link>
       <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+        <button
+          onClick={handleLoadSample}
+          disabled={loadingSample}
+          className="text-sm font-medium text-slate-500 underline underline-offset-4 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 disabled:opacity-50"
+        >
+          {loadingSample ? 'Loading…' : 'or load sample data'}
+        </button>
         <Link href="/dashboard/exercises" className="text-sm font-medium text-emerald-600 hover:text-emerald-700 dark:text-emerald-400">
           📚 Browse Exercise Library
         </Link>
@@ -209,8 +303,14 @@ function PersonalRecords() {
 }
 
 export default function DashboardPage() {
-  const { userData, refreshData, isWorkoutActive, currentWorkout } = useStore();
+  const { userData, refreshData, isWorkoutActive, currentWorkout, repeatLastWorkout, allExercises } = useStore();
+  const router = useRouter();
   const [now] = useState(() => Date.now());
+  const lastBackup = useSyncExternalStore<number | null | undefined>(
+    subscribeBackup,
+    getBackupClient,
+    getBackupServer,
+  );
 
   useEffect(() => {
     refreshData();
@@ -218,6 +318,7 @@ export default function DashboardPage() {
 
   const stats = useMemo(() => {
     const DAY = 24 * 60 * 60 * 1000;
+    const startOfDay = (ts: number) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
     const weekAgo = now - 7 * DAY;
     const twoWeeksAgo = now - 14 * DAY;
 
@@ -254,7 +355,6 @@ export default function DashboardPage() {
     }
 
     // Streak: consecutive calendar days with ≥1 workout; today may still be untrained.
-    const startOfDay = (ts: number) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
     const trainedDays = new Set(userData.workouts.map(w => startOfDay(w.startedAt)));
     let streak = 0;
     let cursor = startOfDay(now);
@@ -270,9 +370,36 @@ export default function DashboardPage() {
       ? userData.workoutDays[((lastDayId ? userData.workoutDays.findIndex(d => d.id === lastDayId) : -1) + 1) % userData.workoutDays.length]
       : undefined;
 
-    // Latest body measurements
-    const latestWeight = userData.bodyMeasurements.find(m => m.weight)?.weight || null;
-    const latestWaist = userData.bodyMeasurements.find(m => m.waist)?.waist || null;
+    // Daily volume for the last 14 calendar days (today last).
+    const volumeByDay = new Map<number, number>();
+    for (const w of userData.workouts) {
+      const key = startOfDay(w.startedAt);
+      volumeByDay.set(key, (volumeByDay.get(key) ?? 0) + w.totalVolume);
+    }
+    const today = startOfDay(now);
+    const daily14 = Array.from({ length: 14 }, (_, i) => {
+      const d = new Date(today);
+      d.setDate(d.getDate() - (13 - i));
+      return { key: d.getTime(), dom: d.getDate(), volume: volumeByDay.get(d.getTime()) ?? 0 };
+    });
+
+    // Primary-muscle volume over the last 30 days, top 6.
+    const exMeta = new Map(allExercises.map(e => [e.id, e]));
+    const muscleVol = new Map<string, number>();
+    const monthAgo = now - 30 * DAY;
+    for (const w of userData.workouts) {
+      if (w.startedAt < monthAgo) continue;
+      for (const ex of w.exercises) {
+        const vol = ex.sets.reduce((a, s) => a + (s.completed ? s.weight * s.reps : 0), 0);
+        if (vol <= 0) continue;
+        for (const m of exMeta.get(ex.exerciseId)?.primaryMuscles ?? []) {
+          muscleVol.set(m, (muscleVol.get(m) ?? 0) + vol);
+        }
+      }
+    }
+    const muscles = Array.from(muscleVol, ([name, volume]) => ({ name, volume }))
+      .sort((a, b) => b.volume - a.volume)
+      .slice(0, 6);
 
     return {
       recentWorkouts,
@@ -288,10 +415,21 @@ export default function DashboardPage() {
       totalSets,
       totalVolume,
       totalDuration,
-      latestWeight,
-      latestWaist,
+      daily14,
+      muscles,
     };
-  }, [userData, now]);
+  }, [userData, now, allExercises]);
+
+  const measureSeries = useMemo(() => {
+    const sorted = [...userData.bodyMeasurements].sort((a, b) => a.date - b.date);
+    const pick = (get: (m: BodyMeasurement) => number | undefined) =>
+      sorted.filter(m => get(m) !== undefined).map(m => ({ v: get(m) as number }));
+    return {
+      weight: pick(m => m.weight),
+      bodyFat: pick(m => m.bodyFat),
+      waist: pick(m => m.waist),
+    };
+  }, [userData.bodyMeasurements]);
 
   if (userData.workouts.length === 0) {
     return (
@@ -301,8 +439,47 @@ export default function DashboardPage() {
     );
   }
 
+  const lastWorkout = userData.workouts[0];
+  const repeatInfo = !isWorkoutActive && lastWorkout && lastWorkout.exercises.length > 0
+    ? {
+        name: lastWorkout.workoutDayId
+          ? userData.workoutDays.find(d => d.id === lastWorkout.workoutDayId)?.name.en ?? 'Last workout'
+          : 'Last workout',
+        count: lastWorkout.exercises.length,
+        when: lastWorkout.startedAt,
+      }
+    : null;
+
+  const handleRepeat = () => {
+    repeatLastWorkout();
+    router.push('/dashboard/workout');
+  };
+
+  const maxDaily = Math.max(...stats.daily14.map(d => d.volume), 0);
+  const maxMuscle = stats.muscles[0]?.volume ?? 0;
+  const hasMeasurements = measureSeries.weight.length + measureSeries.bodyFat.length + measureSeries.waist.length > 0;
+
   return (
     <div className="space-y-6">
+      {/* Never-backed-up warning */}
+      {lastBackup === null && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-300/70 bg-amber-50/80 px-4 py-3 dark:border-amber-500/40 dark:bg-amber-900/20"
+        >
+          <span className="text-xl" aria-hidden>⚠️</span>
+          <p className="flex-1 min-w-48 text-sm text-amber-900 dark:text-amber-100">
+            You&apos;ve never exported a backup — your history lives only in this browser.
+          </p>
+          <Link
+            href="/dashboard/settings"
+            className="text-sm font-semibold text-amber-800 underline underline-offset-4 dark:text-amber-200"
+          >
+            Back up now →
+          </Link>
+        </div>
+      )}
+
       {/* Resume in-progress workout */}
       {isWorkoutActive && currentWorkout && (
         <Link href="/dashboard/workout" className="block">
@@ -324,6 +501,24 @@ export default function DashboardPage() {
             <Button>Resume →</Button>
           </Card>
         </Link>
+      )}
+
+      {/* One-tap repeat of the most recent session */}
+      {repeatInfo && (
+        <Card variant="outlined" padding="md" className="hover-lift">
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-2xl shadow-[inset_0_0_0_1px_rgb(16_185_129/0.15)] dark:bg-emerald-900/25">
+              🔁
+            </span>
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold text-slate-900 dark:text-white">Repeat last workout</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400 truncate">
+                {repeatInfo.name} · {repeatInfo.count} exercises · {formatDistanceToNow(new Date(repeatInfo.when), { addSuffix: true })}
+              </p>
+            </div>
+            <Button onClick={handleRepeat}>Start →</Button>
+          </div>
+        </Card>
       )}
 
       {/* Weekly loop: streak, goal progress, next workout day */}
@@ -402,6 +597,61 @@ export default function DashboardPage() {
         />
       </div>
 
+      {/* Training charts: last 14 days + muscle split */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card variant="outlined" padding="md">
+          <CardTitle className="mb-1">Volume · Last 14 Days</CardTitle>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
+            {stats.daily14.reduce((a, d) => a + d.volume, 0).toLocaleString()} kg total
+          </p>
+          <div className="flex items-end gap-1.5 h-32" role="img" aria-label="Daily workout volume for the last 14 days">
+            {stats.daily14.map((d) => (
+              <div
+                key={d.key}
+                className="flex-1 rounded-t bg-emerald-500/85 transition-colors hover:bg-emerald-400"
+                style={{ height: `${maxDaily ? Math.max((d.volume / maxDaily) * 100, d.volume > 0 ? 4 : 0) : 0}%` }}
+                title={`${new Date(d.key).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · ${d.volume.toLocaleString()} kg`}
+              />
+            ))}
+          </div>
+          <div className="mt-1.5 flex gap-1.5">
+            {stats.daily14.map((d, i) => (
+              <span
+                key={d.key}
+                className={`flex-1 text-center text-[10px] ${i === 13 ? 'font-bold text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}`}
+              >
+                {d.dom}
+              </span>
+            ))}
+          </div>
+        </Card>
+
+        <Card variant="outlined" padding="md">
+          <CardTitle className="mb-1">Volume by Muscle · Last 30 Days</CardTitle>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">Primary muscle share</p>
+          {stats.muscles.length === 0 ? (
+            <p className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">No volume in the last 30 days</p>
+          ) : (
+            <div className="space-y-3">
+              {stats.muscles.map((m) => (
+                <div key={m.name}>
+                  <div className="mb-1 flex items-center justify-between text-xs">
+                    <span className="font-medium text-slate-700 dark:text-slate-300">{m.name}</span>
+                    <span className="text-slate-500 dark:text-slate-400">{m.volume.toLocaleString()} kg</span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500"
+                      style={{ width: `${maxMuscle ? (m.volume / maxMuscle) * 100 : 0}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <LatestWorkout />
@@ -409,38 +659,19 @@ export default function DashboardPage() {
         </div>
 
         <div className="space-y-6">
-          {/* Body Measurements */}
+          {/* Body trends: weight, body fat, waist with sparklines */}
           <Card variant="outlined" padding="md">
-            <CardTitle className="mb-4">Latest Body Measurements</CardTitle>
-            <div className="space-y-4">
-              {stats.latestWeight !== null && (
-                <div className="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800">
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">⚖️</span>
-                    <span className="font-medium text-slate-900 dark:text-white">Body Weight</span>
-                  </div>
-                  <span className="font-bold text-slate-900 dark:text-white">
-                    {stats.latestWeight} kg
-                  </span>
-                </div>
-              )}
-              {stats.latestWaist !== null && (
-                <div className="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800">
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">📏</span>
-                    <span className="font-medium text-slate-900 dark:text-white">Waist</span>
-                  </div>
-                  <span className="font-bold text-slate-900 dark:text-white">
-                    {stats.latestWaist} cm
-                  </span>
-                </div>
-              )}
-              {(stats.latestWeight === null && stats.latestWaist === null) && (
-                <p className="text-center text-slate-500 dark:text-slate-400 py-4">
-                  No body measurements yet
-                </p>
-              )}
-            </div>
+            <CardTitle className="mb-1">Body Trends</CardTitle>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mb-2">Since your first measurement</p>
+            {hasMeasurements ? (
+              <div>
+                <TrendRow label="Body Weight" series={measureSeries.weight} unit="kg" className="text-emerald-500" />
+                <TrendRow label="Body Fat" series={measureSeries.bodyFat} unit="%" className="text-blue-500" />
+                <TrendRow label="Waist" series={measureSeries.waist} unit="cm" className="text-purple-500" />
+              </div>
+            ) : (
+              <p className="py-4 text-center text-slate-500 dark:text-slate-400">No body measurements yet</p>
+            )}
             <Link href="/dashboard/settings" className="mt-4 block text-center text-sm font-medium text-emerald-600 hover:text-emerald-700 dark:text-emerald-400">
               Log Measurements →
             </Link>
