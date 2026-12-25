@@ -1,5 +1,6 @@
-// GymLog service worker: offline shell + immutable asset caching.
-const CACHE = 'gymlog-v1';
+// GymLog service worker: offline shell + asset caching.
+// Bump CACHE when the strategy changes so old caches are purged on activate.
+const CACHE = 'gymlog-v3';
 const SHELL = ['/', '/dashboard'];
 
 self.addEventListener('install', (event) => {
@@ -35,17 +36,16 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (req.url.includes('/_next/static/')) {
-    // Build assets are immutable — cache-first is safe.
+    // Network-first: dev chunk URLs are stable, so cache-first serves stale code after any edit.
+    // In production the HTTP cache satisfies this fetch for immutable hashed chunks; CacheStorage is the offline fallback.
     event.respondWith(
-      caches.match(req).then(
-        (cached) =>
-          cached ||
-          fetch(req).then((res) => {
-            const copy = res.clone();
-            caches.open(CACHE).then((cache) => cache.put(req, copy));
-            return res;
-          })
-      )
+      fetch(req)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((cache) => cache.put(req, copy));
+          return res;
+        })
+        .catch(() => caches.match(req))
     );
   }
 });
