@@ -1331,6 +1331,18 @@ export const exercises: Exercise[] = [
     metValue: 2.5
   },
   {
+    id: 'supination_curl',
+    name: { th: 'ซูพิเนชั่น คิร์ล', en: 'Supination Curl' },
+    primaryMuscles: ['Biceps'],
+    secondaryMuscles: ['Forearms'],
+    equipment: ['Dumbbell'],
+    instructions: {
+      th: 'ถือดัมเบลล์แนวตั้ง (neutral grip) บิดฝ่ามือหงายขึ้นพร้อมกับโค้งขึ้นจนสุด แล้วลงช้าโดยคงการบิดไว้ตลอด',
+      en: 'Hold dumbbells neutral grip, supinate palms up while curling to top, lower slow keeping palms rotated'
+    },
+    metValue: 3.5
+  },
+  {
     id: 'sa_wrist_extension',
     name: { th: 'ซิงเกิลอาร์ม วrist เอ็กซ์เตนชั่น เคเบิล', en: 'Single Arm Wrist Extension (Cable)' },
     primaryMuscles: ['Forearms'],
@@ -1447,6 +1459,128 @@ export const exercises: Exercise[] = [
     instructions: {
       th: 'จับบาร์เคเบิลมือเดียว ฝ่ามือหงายหน้า ยกข้อมือขึ้น คว่ำไขว้หน้า แล้วค่อยปล่อย',
       en: 'Grip cable bar one hand palm up, flex wrist up squeeze forearm, lower controlled'
+    },
+    metValue: 2.5
+  },
+
+  // === TWO-ARM (BILATERAL) VARIANTS OF SINGLE-ARM EXERCISES ===
+  {
+    id: 'two_arm_dumbbell_row',
+    name: { th: 'ดัมเบลล์ โรว สองมือ', en: 'Two-Arm Dumbbell Row' },
+    primaryMuscles: ['Lats'],
+    secondaryMuscles: ['Rhomboids', 'Rear Delts', 'Biceps'],
+    equipment: ['Dumbbell'],
+    instructions: {
+      th: 'ก้มตัวเอียงไปหน้า ถือดัมเบลล์หนึ่งข้างมือ ดึงขึ้นสู่สะโพกทั้งสองข้างพร้อมกัน แล้วลงช้า',
+      en: 'Hinge forward holding a dumbbell in each hand, pull both to hips, lower controlled'
+    },
+    metValue: 4.5
+  },
+  {
+    id: 'machine_lateral_raise',
+    name: { th: 'แมชชีน แลทอรัล เรส', en: 'Machine Lateral Raise' },
+    primaryMuscles: ['Side Delts'],
+    secondaryMuscles: ['Front Delts', 'Traps'],
+    equipment: ['Machine', 'Shoulder Press Machine'],
+    instructions: {
+      th: 'นั่งแมชชีน ยกแขนสองข้างออกด้านข้างจนขนานพื้น แล้วลงช้า',
+      en: 'Sit on machine, raise both arms to sides until parallel, lower controlled'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'kelso_shrug',
+    name: { th: 'เคลโซ ชรัคส์', en: 'Kelso Shrug' },
+    primaryMuscles: ['Traps'],
+    secondaryMuscles: [],
+    equipment: ['Machine Row', 'Dumbbell'],
+    instructions: {
+      th: 'จับแฮนด์ดิลแมชชีนโรวสองมือ ยกไหล่ขึ้นตรง คว่ำทราปิซิอัส แล้วปล่อย',
+      en: 'Grip machine row handles both hands, shrug shoulders straight up squeeze traps, release'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'wrist_extension_cable',
+    name: { th: 'เอ็กซ์เตนชั่น ข้อมือ เคเบิล', en: 'Wrist Extension (Cable)' },
+    primaryMuscles: ['Forearms'],
+    secondaryMuscles: [],
+    equipment: ['Cable Machine', 'Straight Bar'],
+    instructions: {
+      th: 'จับบาร์เคเบิลด้วยสองมือ ฝ่ามือหงายลง ยกข้อมือขึ้น แล้วค่อยปล่อย',
+      en: 'Grip cable bar with both hands palm down, extend wrists up, lower controlled'
+    },
+    metValue: 2.5
+  },
+  {
+    id: 'carter_extension',
+    name: { th: 'คาร์เตอร์ เอ็กซ์เตนชั่น', en: 'Carter Extension' },
+    primaryMuscles: ['Triceps'],
+    secondaryMuscles: [],
+    equipment: ['Cable Machine', 'Rope'],
+    instructions: {
+      th: 'จับเชือกเคเบิลด้วยสองมือ ดันลงจนแขนตรง เน้นไทเซ็ป แล้วควบคุมขึ้น',
+      en: 'Grip cable rope with both hands, push down until arms extended focus triceps, control up'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'top_half_pullover',
+    name: { th: 'ท็อปแฮฟ พูลออเวอร์', en: 'Top Half Pullover' },
+    primaryMuscles: ['Chest'],
+    secondaryMuscles: ['Lats', 'Triceps'],
+    equipment: ['Dumbbell', 'Cable Machine'],
+    instructions: {
+      th: 'ทำท่าพูลออเวอร์ทั้งสองมือแค่ครึ่งบนของการเคลื่อนไหว ข้อศอกห้อยตรง',
+      en: 'Perform pullover with both hands only top half of range, elbows straight down'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'cable_top_half_hammer_curl',
+    name: { th: 'เคเบิล ท็อปแฮฟฟ์ แฮมเมอร์ คิร์ล', en: 'Cable Top Half Hammer Curl' },
+    primaryMuscles: ['Forearms'],
+    secondaryMuscles: ['Biceps'],
+    equipment: ['Cable Machine', 'Straight Bar'],
+    instructions: {
+      th: 'จับบาร์เคเบิลด้วยสองมือแบบ overhand grip โค้งครึ่งบน แล้วควบคุมลง',
+      en: 'Grip cable bar both hands overhand grip, curl top half range, lower controlled'
+    },
+    metValue: 3.0
+  },
+  {
+    id: 'incline_cable_fly',
+    name: { th: 'อินไคลน์ เคเบิล ฟลาย', en: 'Incline Cable Fly' },
+    primaryMuscles: ['Upper Chest'],
+    secondaryMuscles: ['Front Delts'],
+    equipment: ['Cable Machine', 'Incline Bench'],
+    instructions: {
+      th: 'นั่งเตียงเอียงระหว่างเคเบิล รวมมือทั้งสองข้างขึ้นหน้าอกบน แล้วควบคุมกลับ',
+      en: 'Sit incline bench between cables, bring both arms up to upper chest, control back'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'frontal_pullover',
+    name: { th: 'ฟรอนทัล พูลออเวอร์ แขนตรง', en: 'Frontal Pullover (Straight Arm)' },
+    primaryMuscles: ['Lats', 'Chest'],
+    secondaryMuscles: ['Triceps'],
+    equipment: ['Cable Machine', 'Dumbbell'],
+    instructions: {
+      th: 'ทำท่าพูลออเวอร์แขนตรงทั้งสองข้างในระนาบฟรอนทัล ออกแรงจากแขนที่ต่ำกว่าข้อศอก',
+      en: 'Straight-arm pullover with both arms in frontal plane, drive from below elbow'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'wrist_flexion_cable',
+    name: { th: 'เฟลกซ์ชัน ข้อมือ เคเบิล', en: 'Wrist Flexion (Cable)' },
+    primaryMuscles: ['Forearms'],
+    secondaryMuscles: [],
+    equipment: ['Cable Machine', 'Straight Bar'],
+    instructions: {
+      th: 'จับบาร์เคเบิลด้วยสองมือ ฝ่ามือหงายหน้า ยกข้อมือขึ้น แล้วค่อยปล่อย',
+      en: 'Grip cable bar both hands palm up, flex wrists up squeeze forearms, lower controlled'
     },
     metValue: 2.5
   },
