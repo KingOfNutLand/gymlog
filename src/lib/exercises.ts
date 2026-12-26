@@ -1465,18 +1465,6 @@ export const exercises: Exercise[] = [
 
   // === TWO-ARM (BILATERAL) VARIANTS OF SINGLE-ARM EXERCISES ===
   {
-    id: 'two_arm_dumbbell_row',
-    name: { th: 'ดัมเบลล์ โรว สองมือ', en: 'Two-Arm Dumbbell Row' },
-    primaryMuscles: ['Lats'],
-    secondaryMuscles: ['Rhomboids', 'Rear Delts', 'Biceps'],
-    equipment: ['Dumbbell'],
-    instructions: {
-      th: 'ก้มตัวเอียงไปหน้า ถือดัมเบลล์หนึ่งข้างมือ ดึงขึ้นสู่สะโพกทั้งสองข้างพร้อมกัน แล้วลงช้า',
-      en: 'Hinge forward holding a dumbbell in each hand, pull both to hips, lower controlled'
-    },
-    metValue: 4.5
-  },
-  {
     id: 'machine_lateral_raise',
     name: { th: 'แมชชีน แลทอรัล เรส', en: 'Machine Lateral Raise' },
     primaryMuscles: ['Side Delts'],
@@ -1509,6 +1497,18 @@ export const exercises: Exercise[] = [
     instructions: {
       th: 'จับบาร์เคเบิลด้วยสองมือ ฝ่ามือหงายลง ยกข้อมือขึ้น แล้วค่อยปล่อย',
       en: 'Grip cable bar with both hands palm down, extend wrists up, lower controlled'
+    },
+    metValue: 2.5
+  },
+  {
+    id: 'wrist_extension_dumbbell',
+    name: { th: 'เอ็กซ์เตนชั่น ข้อมือ ดัมเบลล์', en: 'Wrist Extension (Dumbbell)' },
+    primaryMuscles: ['Forearms'],
+    secondaryMuscles: [],
+    equipment: ['Dumbbell'],
+    instructions: {
+      th: 'นั่ง แขนพาดเข่า ถือดัมเบลล์ฝ่ามือหงายลง ยกข้อมือขึ้น แล้วค่อยปล่อย',
+      en: 'Sit forearm on thigh, hold dumbbell palm down, extend wrist up, lower controlled'
     },
     metValue: 2.5
   },
@@ -1581,6 +1581,18 @@ export const exercises: Exercise[] = [
     instructions: {
       th: 'จับบาร์เคเบิลด้วยสองมือ ฝ่ามือหงายหน้า ยกข้อมือขึ้น แล้วค่อยปล่อย',
       en: 'Grip cable bar both hands palm up, flex wrists up squeeze forearms, lower controlled'
+    },
+    metValue: 2.5
+  },
+  {
+    id: 'wrist_flexion_dumbbell',
+    name: { th: 'เฟลกซ์ชัน ข้อมือ ดัมเบลล์', en: 'Wrist Flexion (Dumbbell)' },
+    primaryMuscles: ['Forearms'],
+    secondaryMuscles: [],
+    equipment: ['Dumbbell'],
+    instructions: {
+      th: 'นั่ง แขนพาดเข่า ถือดัมเบลล์ฝ่ามือหงายหน้า ยกข้อมือขึ้น แล้วค่อยปล่อย',
+      en: 'Sit forearm on thigh, hold dumbbell palm up, flex wrist up squeeze forearm, lower controlled'
     },
     metValue: 2.5
   },
