@@ -35,7 +35,7 @@ const th: Record<string, string> = {
   Volume: 'ปริมาณ',
   Weight: 'น้ำหนัก',
   Reps: 'ครั้ง',
-  RPE: 'RPE',
+  RIR: 'RIR',
   Duration: 'ระยะเวลา',
   Notes: 'บันทึก',
   Date: 'วันที่',

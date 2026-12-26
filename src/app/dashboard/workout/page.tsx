@@ -841,10 +841,10 @@ function SetRow({
         </div>
 
         <div className="w-20">
-          <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">RPE</label>
+          <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">RIR</label>
           <input
             type="number"
-            min="1"
+            min="0"
             max="10"
             value={rpe}
             onChange={(e) => handleChange('rpe', e.target.value ? parseInt(e.target.value) : '')}

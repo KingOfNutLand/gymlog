@@ -223,7 +223,7 @@ export default function WorkoutDetailPage() {
                     <th className="pb-2 pr-4 text-center">{t('Status')}</th>
                     <th className="pb-2 pr-4 text-center">{t('Reps')}</th>
                     <th className="pb-2 pr-4 text-center">{t('Weight ({unit})', { unit })}</th>
-                    <th className="pb-2 pr-4 text-center">RPE</th>
+                    <th className="pb-2 pr-4 text-center">RIR</th>
                     <th className="pb-2 text-center">{t('Volume')}</th>
                   </tr>
                 </thead>

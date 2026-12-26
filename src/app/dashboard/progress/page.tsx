@@ -465,7 +465,7 @@ function ExerciseDetailChart({ data }: { data: ExerciseProgress }) {
                 <th className="pb-2 text-center">{t('Weight')}</th>
                 <th className="pb-2 text-center">{t('Reps')}</th>
                 <th className="pb-2 text-center">{t('Volume')}</th>
-                <th className="pb-2 text-center">RPE</th>
+                <th className="pb-2 text-center">RIR</th>
               </tr>
             </thead>
             <tbody>
