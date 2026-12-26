@@ -1332,15 +1332,15 @@ export const exercises: Exercise[] = [
   },
   {
     id: 'supination_curl',
-    name: { th: 'ซูพิเนชั่น คิร์ล', en: 'Supination Curl' },
+    name: { th: 'ซุปิเนชั่น (ไบเซ็ป)', en: 'Supination (Biceps)' },
     primaryMuscles: ['Biceps'],
     secondaryMuscles: ['Forearms'],
     equipment: ['Dumbbell'],
     instructions: {
-      th: 'ถือดัมเบลล์แนวตั้ง (neutral grip) บิดฝ่ามือหงายขึ้นพร้อมกับโค้งขึ้นจนสุด แล้วลงช้าโดยคงการบิดไว้ตลอด',
-      en: 'Hold dumbbells neutral grip, supinate palms up while curling to top, lower slow keeping palms rotated'
+      th: 'ยืนถือดัมเบลล์ฝ่ามือหงายลง งอข้อศอก 90 องศาค้างไว้ แล้วบิดฝ่ามือหงายขึ้นจนสุด ค่อยๆ บิดกลับ ข้อศอกไม่ขยับ',
+      en: 'Hold dumbbells elbows bent 90 degrees fixed, rotate palms up to full supination, return slow, elbows stay pinned'
     },
-    metValue: 3.5
+    metValue: 2.5
   },
   {
     id: 'sa_wrist_extension',
