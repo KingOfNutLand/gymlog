@@ -1451,17 +1451,16 @@ export const exercises: Exercise[] = [
     metValue: 2.5
   },
 
-  // === CALISTHENICS ===
+  // === CABLE ===
   {
     id: 'quinton_press',
-    name: { th: 'ควอนตัน เพรส', en: 'Quinton Press' },
-    // Quinton Press กล้ามเนื้อหลักคือไตรเซ็ปส์ (ดัมเบล overhead press เหมือน แต่จับหันหน้าเข้าหากัน)
-    primaryMuscles: ['Triceps'],
-    secondaryMuscles: ['Shoulders', 'Upper Chest'],
-    equipment: ['Dumbbells'],
+    name: { th: 'เคเบิล เพรส', en: 'Cable Press' },
+    primaryMuscles: ['Chest'],
+    secondaryMuscles: ['Triceps', 'Front Delts'],
+    equipment: ['Cable Machine'],
     instructions: {
-      th: 'ยืนตัวตรง ถือดัมเบลล์ยกแขนขึ้นระดับหัวไหล่ ฝ่ามือหันหน้าเข้าหากัน หมุนข้อมือขึ้นแล้วดันดัมเบลขึ้นจนสุดแขน แล้วหมุนกลับตำแหน่งเดิม ทำสลับข้าง',
-      en: 'Stand upright, hold dumbbells at shoulder height palms facing each other, rotate wrists up and press overhead, lower back to start, alternate arms'
+      th: 'ยืนหันเข้าหาเครื่องเคเบิล จับด้ามจับระดับหน้าอก ดันออกไปข้างหน้าจนแขนเหยียด แล้วค่อยปล่อยกลับช้าๆ ควบคุมตลอด',
+      en: 'Stand facing the cable machine, grip handles at chest level, press forward until arms extend, then return slowly under control'
     },
     metValue: 4.5
   },
