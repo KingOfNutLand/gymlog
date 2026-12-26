@@ -1,4 +1,4 @@
-// GymLog service worker: offline shell + asset caching.
+// GymNut service worker: offline shell + asset caching.
 // Bump CACHE when the strategy changes so old caches are purged on activate.
 const CACHE = 'gymlog-v3';
 const SHELL = ['/', '/dashboard'];

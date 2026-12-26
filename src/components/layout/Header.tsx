@@ -25,11 +25,15 @@ export function Header() {
         <div className="flex h-16 items-center justify-between">
           <div className="flex items-center gap-8">
             <Link href="/dashboard" className="group flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-lg shadow-[0_4px_10px_-4px_rgb(16_185_129/0.7)] transition-transform duration-200 group-hover:scale-105">
-                🏋️
-              </span>
+              <img
+                src="/icon-512.png"
+                alt=""
+                width={36}
+                height={36}
+                className="h-9 w-9 rounded-xl shadow-[0_4px_10px_-4px_rgb(16_185_129/0.7)] transition-transform duration-200 group-hover:scale-105"
+              />
               <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
-                Gym<span className="text-emerald-600 dark:text-emerald-400">Log</span>
+                Gym<span className="text-emerald-600 dark:text-emerald-400">Nut</span>
               </span>
             </Link>
 

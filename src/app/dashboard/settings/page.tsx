@@ -303,7 +303,7 @@ export default function SettingsPage() {
 
       {/* About */}
       <Card variant="outlined" padding="md">
-        <CardTitle className="mb-4">{t('About GymLog')}</CardTitle>
+        <CardTitle className="mb-4">{t('About GymNut')}</CardTitle>
         <div className="space-y-3 text-sm text-slate-600 dark:text-slate-400">
           <p>
             <strong>{t('Version:')}</strong> 1.0.0 (MVP)
@@ -318,7 +318,7 @@ export default function SettingsPage() {
             <strong>{t('Privacy:')}</strong> {t('Data stays in your browser only, no server')}
           </p>
           <p className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">
-            {t('GymLog is an offline-first workout tracker built for those who want to systematically track muscle-building progress.')}
+            {t('GymNut is an offline-first workout tracker built for those who want to systematically track muscle-building progress.')}
           </p>
         </div>
       </Card>

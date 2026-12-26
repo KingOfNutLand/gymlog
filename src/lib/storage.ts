@@ -1,7 +1,7 @@
 import { openDB, DBSchema, IDBPDatabase } from 'idb';
 import { UserData, WorkoutSession, BodyMeasurement, Exercise, WorkoutDay } from '@/types';
 
-interface GymLogDB extends DBSchema {
+interface GymNutDB extends DBSchema {
   userData: {
     key: string;
     value: UserData;
@@ -25,11 +25,11 @@ interface GymLogDB extends DBSchema {
 const DB_NAME = 'gymlog-db';
 const DB_VERSION = 2;
 
-let dbPromise: Promise<IDBPDatabase<GymLogDB>> | null = null;
+let dbPromise: Promise<IDBPDatabase<GymNutDB>> | null = null;
 
-export function getDB(): Promise<IDBPDatabase<GymLogDB>> {
+export function getDB(): Promise<IDBPDatabase<GymNutDB>> {
   if (!dbPromise) {
-    dbPromise = openDB<GymLogDB>(DB_NAME, DB_VERSION, {
+    dbPromise = openDB<GymNutDB>(DB_NAME, DB_VERSION, {
       upgrade(db, oldVersion) {
         if (!db.objectStoreNames.contains('userData')) {
           db.createObjectStore('userData');

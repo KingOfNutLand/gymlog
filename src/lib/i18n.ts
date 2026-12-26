@@ -62,7 +62,7 @@ const th: Record<string, string> = {
   sec: 'วินาที',
 
   // Dashboard
-  'Welcome to GymLog': 'ยินดีต้อนรับสู่ GymLog',
+  'Welcome to GymNut': 'ยินดีต้อนรับสู่ GymNut',
   'Start logging your first workout to track progress, analyze data, and achieve your muscle-building goals':
     'เริ่มบันทึกการออกกำลังกายครั้งแรกเพื่อติดตามความก้าวหน้า วิเคราะห์ข้อมูล และไปถึงเป้าหมายสร้างกล้ามเนื้อ',
   'or load sample data': 'หรือโหลดข้อมูลตัวอย่าง',
@@ -204,7 +204,7 @@ const th: Record<string, string> = {
   'Clear All Data': 'ล้างข้อมูลทั้งหมด',
   'This action cannot be undone. It will delete all workout history, body measurements, and settings.':
     'การกระทำนี้ย้อนกลับไม่ได้ ข้อมูลการฝึกทั้งหมด การวัดร่างกาย และการตั้งค่าจะถูกลบ',
-  'About GymLog': 'เกี่ยวกับ GymLog',
+  'About GymNut': 'เกี่ยวกับ GymNut',
   'Version:': 'เวอร์ชัน:',
   'Exercise Data:': 'ข้อมูลท่า:',
   'Curated from trusted sources': 'คัดสรรจากแหล่งที่เชื่อถือได้',
@@ -212,8 +212,8 @@ const th: Record<string, string> = {
   'Estimated using MET values, not actual': 'ประมาณจากค่า MET ไม่ใช่ค่าจริง',
   'Privacy:': 'ความเป็นส่วนตัว:',
   'Data stays in your browser only, no server': 'ข้อมูลอยู่ในเบราว์เซอร์ของคุณเท่านั้น ไม่มีเซิร์ฟเวอร์',
-  'GymLog is an offline-first workout tracker built for those who want to systematically track muscle-building progress.':
-    'GymLog คือแอปบันทึกการออกกำลังกายแบบออฟไลน์-first สำหรับคนที่ต้องการติดตามความก้าวหน้าในการสร้างกล้ามเนื้ออย่างเป็นระบบ',
+  'GymNut is an offline-first workout tracker built for those who want to systematically track muscle-building progress.':
+    'GymNut คือแอปบันทึกการออกกำลังกายแบบออฟไลน์-first สำหรับคนที่ต้องการติดตามความก้าวหน้าในการสร้างกล้ามเนื้ออย่างเป็นระบบ',
   'Confirm Clear Data': 'ยืนยันล้างข้อมูล',
   'Are you sure you want to delete all data? This action cannot be undone.':
     'แน่ใจหรือไม่ว่าต้องการลบข้อมูลทั้งหมด? การกระทำนี้ย้อนกลับไม่ได้',

@@ -126,25 +126,19 @@ function TrendRow({ label, series, unit, className = '', decimals = 1 }: {
 }
 
 function EmptyState() {
-  const loadSampleData = useStore((s) => s.loadSampleData);
   const t = useT();
-  const [loadingSample, setLoadingSample] = useState(false);
-
-  const handleLoadSample = async () => {
-    if (!confirm(t('Load 8 weeks of sample workout history? This replaces your current workout days.'))) return;
-    setLoadingSample(true);
-    try {
-      await loadSampleData();
-    } finally {
-      setLoadingSample(false);
-    }
-  };
 
   return (
     <Card variant="outlined" padding="lg" className="text-center">
-      <div className="text-6xl mb-4">🏋️</div>
+      <img
+        src="/icon-512.png"
+        alt=""
+        width={96}
+        height={96}
+        className="mx-auto mb-4 h-24 w-24 rounded-3xl shadow-[0_10px_30px_-12px_rgb(16_185_129/0.6)]"
+      />
       <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
-        {t('Welcome to GymLog')}
+        {t('Welcome to GymNut')}
       </h2>
       <p className="text-slate-600 dark:text-slate-400 mb-6 max-w-md mx-auto">
         {t('Start logging your first workout to track progress, analyze data, and achieve your muscle-building goals')}
@@ -155,13 +149,6 @@ function EmptyState() {
         </Button>
       </Link>
       <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
-        <button
-          onClick={handleLoadSample}
-          disabled={loadingSample}
-          className="text-sm font-medium text-slate-500 underline underline-offset-4 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 disabled:opacity-50"
-        >
-          {loadingSample ? t('Loading…') : t('or load sample data')}
-        </button>
         <Link href="/dashboard/exercises" className="text-sm font-medium text-emerald-600 hover:text-emerald-700 dark:text-emerald-400">
           📚 {t('Browse Exercise Library')}
         </Link>

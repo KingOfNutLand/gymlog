@@ -1,6 +1,6 @@
 {
-  "name": "GymLog — Workout Tracker",
-  "short_name": "GymLog",
+  "name": "GymNut — Workout Tracker",
+  "short_name": "GymNut",
   "description": "Offline-first workout logger. Track sets, volume, and personal records in your browser.",
   "start_url": "/dashboard",
   "scope": "/",
