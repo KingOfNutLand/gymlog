@@ -549,7 +549,7 @@ function ExerciseSummaryCard({ prog, onClick }: { prog: ExerciseProgress; onClic
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
-          <h4 className="font-semibold text-slate-900 dark:text-white truncate">{pickName(prog.exerciseName, lang)}</h4>
+          <h4 className="font-semibold text-slate-900 dark:text-white break-words">{pickName(prog.exerciseName, lang)}</h4>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
             {t('{n} sets over {d} days', {
               n: prog.data.length,

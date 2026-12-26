@@ -281,7 +281,7 @@ function PersonalRecords() {
               <span className="w-8 h-8 flex items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 font-bold shrink-0">
                 {index + 1}
               </span>
-              <span className="font-medium text-slate-900 dark:text-white truncate">{pickName(pr.name, lang)}</span>
+              <span className="font-medium text-slate-900 dark:text-white break-words">{pickName(pr.name, lang)}</span>
             </div>
             <div className="text-right shrink-0">
               <p className="font-semibold text-slate-900 dark:text-white">

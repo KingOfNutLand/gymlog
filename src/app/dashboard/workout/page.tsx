@@ -689,7 +689,7 @@ function ExerciseItem({
             {exerciseIndex + 1}
           </span>
           <div className="min-w-0">
-            <h3 className="font-semibold text-slate-900 dark:text-white truncate">{pickName(exercise.name, lang)}</h3>
+            <h3 className="font-semibold text-slate-900 dark:text-white break-words">{pickName(exercise.name, lang)}</h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-2">
               <span>{t('{done}/{total} sets', { done: completedSets, total: exercise.sets.length })}</span>
               {totalVolume > 0 && <span className="text-emerald-600 dark:text-emerald-400 font-medium">• {fmtWt(totalVolume, unit).toLocaleString()} {t('vol')}</span>}

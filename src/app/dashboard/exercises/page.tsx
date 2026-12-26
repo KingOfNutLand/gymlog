@@ -365,7 +365,7 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
     <Card variant="outlined" padding="md" className="h-full transition-shadow hover:shadow-md">
       <div className="flex items-start justify-between gap-4 mb-3">
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-slate-900 dark:text-white truncate">{pickName(exercise.name, lang)}</h3>
+          <h3 className="font-semibold text-slate-900 dark:text-white break-words">{pickName(exercise.name, lang)}</h3>
           {exercise.isCustom && (
             <span className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">
               {t('Custom')}
