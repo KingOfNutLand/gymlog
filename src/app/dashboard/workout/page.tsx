@@ -98,12 +98,13 @@ export default function WorkoutPage() {
   const [selectedDayId, setSelectedDayId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedMuscle, setSelectedMuscle] = useState('');
-  const [restTimer, setRestTimer] = useState<{ exerciseId: string; setId: string; seconds: number } | null>(null);
+  const [restTimer, setRestTimer] = useState<{ exerciseId: string; setId: string; endsAt: number } | null>(null);
   const [now, setNow] = useState(() => Date.now());
   // Countdown timer (user-set minutes + seconds), independent of the elapsed clock.
   const [countdownMinutes, setCountdownMinutes] = useState('');
   const [countdownSeconds, setCountdownSeconds] = useState('');
   const [countdownRemaining, setCountdownRemaining] = useState(0);
+  const [countdownEndsAt, setCountdownEndsAt] = useState<number | null>(null);
   const [countdownRunning, setCountdownRunning] = useState(false);
   const [countdownDone, setCountdownDone] = useState(false);
   const [editingNotes, setEditingNotes] = useState<string | null>(null);
@@ -119,25 +120,26 @@ export default function WorkoutPage() {
   const muscleGroups = [...new Set(allExercises.flatMap(e => e.primaryMuscles))].sort();
 
   const workoutActive = isWorkoutActive && !!currentWorkout;
-  const restTimerRunning = restTimer !== null && restTimer.seconds > 0;
-  const restTimerFinished = restTimer !== null && restTimer.seconds <= 0;
+  const restSeconds = restTimer ? Math.max(0, Math.ceil((restTimer.endsAt - now) / 1000)) : 0;
+  const restTimerFinished = restTimer !== null && restSeconds <= 0;
   const alarmOn = restTimerFinished || countdownDone;
 
-  // Tick the elapsed workout clock only while the user has it running.
+  // Tick wall-clock time while anything is timing. Every timer derives from a
+  // Date.now() deadline, so time keeps passing while the screen is off and
+  // catches up the moment the page is visible again.
   useEffect(() => {
-    if (!workoutActive || !workoutTimerRunning) return;
-    const interval = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(interval);
-  }, [workoutActive, workoutTimerRunning]);
-
-  // Count down the rest timer, stopping the interval while paused at 0:00.
-  useEffect(() => {
-    if (!restTimerRunning) return;
-    const interval = setInterval(() => {
-      setRestTimer(prev => (prev ? { ...prev, seconds: prev.seconds - 1 } : null));
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [restTimerRunning]);
+    const timing = (workoutActive && workoutTimerRunning) || restTimer !== null || countdownRunning;
+    if (!timing) return;
+    const tick = () => setNow(Date.now());
+    tick();
+    const interval = setInterval(tick, 1000);
+    const onVisible = () => { if (!document.hidden) tick(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [workoutActive, workoutTimerRunning, restTimer, countdownRunning]);
 
   // Chime once and vibrate continuously until the user stops the alarm.
   useEffect(() => {
@@ -147,19 +149,27 @@ export default function WorkoutPage() {
     return stopVibrateLoop;
   }, [alarmOn]);
 
-  // Tick the countdown while it runs; mark done at 0:00 (alarm effect takes over).
+  // Countdown runs off its own deadline; pause simply stops tracking it.
   useEffect(() => {
-    if (!countdownRunning || countdownRemaining <= 0) return;
-    const interval = setInterval(() => {
-      const next = countdownRemaining - 1;
-      setCountdownRemaining(next);
-      if (next <= 0) {
+    if (!countdownRunning || countdownEndsAt === null) return;
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((countdownEndsAt - Date.now()) / 1000));
+      setCountdownRemaining(left);
+      if (left <= 0) {
         setCountdownRunning(false);
+        setCountdownEndsAt(null);
         setCountdownDone(true);
       }
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [countdownRunning, countdownRemaining]);
+    };
+    tick();
+    const interval = setInterval(tick, 1000);
+    const onVisible = () => { if (!document.hidden) tick(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [countdownRunning, countdownEndsAt]);
 
   // Handle keyboard shortcuts
   useEffect(() => {
@@ -340,6 +350,7 @@ export default function WorkoutPage() {
   const handleCountdownStartPause = () => {
     if (countdownRunning) {
       setCountdownRunning(false);
+      setCountdownEndsAt(null);
       return;
     }
     // Seed from the inputs only when starting from 0:00.
@@ -347,17 +358,20 @@ export default function WorkoutPage() {
     if (seed <= 0) return;
     setCountdownDone(false);
     setCountdownRemaining(seed);
+    setCountdownEndsAt(Date.now() + seed * 1000);
     setCountdownRunning(true);
   };
 
   const handleCountdownReset = () => {
     setCountdownRunning(false);
+    setCountdownEndsAt(null);
     setCountdownDone(false);
     setCountdownRemaining(countdownSeed);
   };
 
   const handleCountdownStop = () => {
     setCountdownDone(false);
+    setCountdownEndsAt(null);
     setCountdownRemaining(0);
   };
 
@@ -378,7 +392,8 @@ export default function WorkoutPage() {
   };
 
   const handleStartRestTimer = (exerciseId: string, setId: string, seconds: number = 120) => {
-    setRestTimer({ exerciseId, setId, seconds });
+    setNow(Date.now());
+    setRestTimer({ exerciseId, setId, endsAt: Date.now() + seconds * 1000 });
   };
 
   const handleCancelRestTimer = () => {
@@ -636,13 +651,13 @@ export default function WorkoutPage() {
               {restTimerFinished ? t("Time's up!") : t('Rest')}
             </h3>
             <div className={`text-5xl font-mono tabular-nums mb-6 ${restTimerFinished ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
-              {formatRestTime(restTimer.seconds)}
+              {formatRestTime(restSeconds)}
             </div>
             <div className="flex gap-3">
               <Button variant={restTimerFinished ? 'danger' : 'secondary'} className="flex-1" onClick={handleCancelRestTimer}>
                 {restTimerFinished ? `⏹ ${t('Stop')}` : t('Cancel')}
               </Button>
-              <Button variant={restTimerFinished ? 'secondary' : 'primary'} className="flex-1" onClick={() => { setRestTimer(prev => prev ? { ...prev, seconds: prev.seconds + 60 } : null); }}>
+              <Button variant={restTimerFinished ? 'secondary' : 'primary'} className="flex-1" onClick={() => { setNow(Date.now()); setRestTimer(prev => prev ? { ...prev, endsAt: Math.max(prev.endsAt, Date.now()) + 60000 } : null); }}>
                 {t('+1 min')}
               </Button>
             </div>

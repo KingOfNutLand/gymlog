@@ -19,7 +19,7 @@ export default function WorkoutDetailPage() {
   const [workout, setWorkout] = useState<WorkoutSession | null>(null);
   const [isRunning, setIsRunning] = useState(false);
   const [remainingTime, setRemainingTime] = useState(0);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const endsAtRef = useRef<number | null>(null);
   const id = params.id;
 
   useEffect(() => {
@@ -46,31 +46,33 @@ export default function WorkoutDetailPage() {
     fetchWorkout();
   }, [id, router, userData.workouts]);
 
+  // Countdown from a Date.now() deadline so it survives the screen being off.
   useEffect(() => {
-    if (isRunning && remainingTime > 0) {
-      timerRef.current = setInterval(() => {
-        setRemainingTime(prev => {
-          if (prev <= 1) {
-            if (timerRef.current) clearInterval(timerRef.current);
-            setIsRunning(false);
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    }
-    return () => {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
+    if (!isRunning || endsAtRef.current === null) return;
+    const tick = () => {
+      const left = Math.max(0, Math.ceil(((endsAtRef.current ?? 0) - Date.now()) / 1000));
+      setRemainingTime(left);
+      if (left <= 0) {
+        endsAtRef.current = null;
+        setIsRunning(false);
       }
     };
-  }, [isRunning, remainingTime]);
+    tick();
+    const interval = setInterval(tick, 1000);
+    const onVisible = () => { if (!document.hidden) tick(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [isRunning]);
 
   const startTimer = () => {
     if (isRunning) return;
     // Seed from workout duration only when the user presses Start — never on page load
     const seed = remainingTime > 0 ? remainingTime : (workout?.duration ?? 0) * 60;
     if (seed <= 0) return;
+    endsAtRef.current = Date.now() + seed * 1000;
     setRemainingTime(seed);
     setIsRunning(true);
   };
@@ -78,9 +80,7 @@ export default function WorkoutDetailPage() {
   const stopTimer = () => {
     if (isRunning) {
       setIsRunning(false);
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-      }
+      endsAtRef.current = null;
     }
   };
 
