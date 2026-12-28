@@ -257,6 +257,7 @@ const th: Record<string, string> = {
   'Pause Timer': 'หยุดชั่วคราว',
   'Timer counting down': 'กำลังนับถอยหลัง',
   'Timer paused': 'หยุดชั่วคราว',
+  'Press Start to go again': 'กดเริ่มใหม่เพื่อจับเวลาอีกรอบ',
   'Completed Sets': 'เซตที่เสร็จ',
   'Calories (est.)': 'แคลอรี่ (ประมาณ)',
   '#Set': '#เซต',

@@ -8,6 +8,7 @@ import { Button, Card, CardTitle } from '@/components/ui';
 import { WorkoutSession } from '@/types';
 import { fmtWt } from '@/lib/units';
 import { localeTag, pickName, useLang, useT } from '@/lib/i18n';
+import { playChime, startVibrateLoop, stopVibrateLoop } from '@/lib/alarm';
 
 export default function WorkoutDetailPage() {
   const params = useParams<{ id: string }>();
@@ -19,6 +20,7 @@ export default function WorkoutDetailPage() {
   const [workout, setWorkout] = useState<WorkoutSession | null>(null);
   const [isRunning, setIsRunning] = useState(false);
   const [remainingTime, setRemainingTime] = useState(0);
+  const [timerDone, setTimerDone] = useState(false);
   const endsAtRef = useRef<number | null>(null);
   const id = params.id;
 
@@ -55,6 +57,7 @@ export default function WorkoutDetailPage() {
       if (left <= 0) {
         endsAtRef.current = null;
         setIsRunning(false);
+        setTimerDone(true);
       }
     };
     tick();
@@ -67,8 +70,17 @@ export default function WorkoutDetailPage() {
     };
   }, [isRunning]);
 
+  // Chime once and vibrate continuously until the user starts or resets the timer.
+  useEffect(() => {
+    if (!timerDone) return;
+    playChime();
+    startVibrateLoop();
+    return stopVibrateLoop;
+  }, [timerDone]);
+
   const startTimer = () => {
     if (isRunning) return;
+    setTimerDone(false);
     // Seed from workout duration only when the user presses Start — never on page load
     const seed = remainingTime > 0 ? remainingTime : (workout?.duration ?? 0) * 60;
     if (seed <= 0) return;
@@ -86,6 +98,7 @@ export default function WorkoutDetailPage() {
 
   const resetTimer = () => {
     stopTimer();
+    setTimerDone(false);
     setRemainingTime(0);
   };
 
@@ -157,14 +170,14 @@ export default function WorkoutDetailPage() {
         </div>
       </div>
 
-      {/* Timer Display — visible while running or paused, hidden after reset */}
-      {remainingTime > 0 && (
+      {/* Timer Display — visible while running, paused, or ringing; hidden after reset */}
+      {(remainingTime > 0 || timerDone) && (
         <Card variant="outlined" padding="md" className="text-center">
-          <div className="text-5xl font-bold text-emerald-600 dark:text-emerald-400 mb-2">
-            {Math.floor(remainingTime / 60)}:{String(remainingTime % 60).padStart(2, '0')}
+          <div className={`text-5xl font-bold mb-2 ${timerDone ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+            {timerDone ? t("Time's up!") : `${Math.floor(remainingTime / 60)}:${String(remainingTime % 60).padStart(2, '0')}`}
           </div>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            {isRunning ? t('Timer counting down') : t('Timer paused')}
+            {timerDone ? t('Press Start to go again') : isRunning ? t('Timer counting down') : t('Timer paused')}
           </p>
         </Card>
       )}

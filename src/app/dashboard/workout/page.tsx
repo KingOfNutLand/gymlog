@@ -7,61 +7,7 @@ import { useStore } from '@/lib/store';
 import { Button, Card, CardTitle, Input, Select } from '@/components/ui';
 import { WorkoutDay, WorkoutExercise, WorkoutSet } from '@/types';
 import { localeTag, pickName, useLang, useMuscle, useT } from '@/lib/i18n';
-
-// "Time's up" chime: 3 beeps (Android; iOS ignores vibrate).
-function playChime() {
-  try {
-    const AudioContextCtor =
-      window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (AudioContextCtor) {
-      const audioCtx = new AudioContextCtor();
-      const t0 = audioCtx.currentTime;
-      for (let i = 0; i < 3; i++) {
-        const oscillator = audioCtx.createOscillator();
-        const gainNode = audioCtx.createGain();
-        oscillator.connect(gainNode);
-        gainNode.connect(audioCtx.destination);
-        oscillator.frequency.value = 950;
-        oscillator.type = 'sine';
-        const start = t0 + i * 0.35;
-        gainNode.gain.setValueAtTime(0.0001, start);
-        gainNode.gain.exponentialRampToValueAtTime(0.3, start + 0.02);
-        gainNode.gain.exponentialRampToValueAtTime(0.0001, start + 0.3);
-        oscillator.start(start);
-        oscillator.stop(start + 0.32);
-      }
-      setTimeout(() => audioCtx.close().catch(() => {}), 1600);
-    }
-  } catch {
-    // Sound is best-effort; browsers may block audio without a prior gesture.
-  }
-}
-
-// Repeat the vibration pattern until stopVibrateLoop() is called.
-// shortcut: vibration pauses if the tab is backgrounded or the screen locks (browser throttles timers); revisit if a wake lock/notification is needed.
-let vibrateInterval: ReturnType<typeof setInterval> | null = null;
-
-function startVibrateLoop() {
-  stopVibrateLoop();
-  try {
-    navigator.vibrate?.([600, 200]);
-    vibrateInterval = setInterval(() => navigator.vibrate?.([600, 200]), 800);
-  } catch {
-    // Vibration is best-effort; unsupported on iOS and some desktops.
-  }
-}
-
-function stopVibrateLoop() {
-  if (vibrateInterval) {
-    clearInterval(vibrateInterval);
-    vibrateInterval = null;
-  }
-  try {
-    navigator.vibrate?.(0);
-  } catch {
-    // Vibration is best-effort.
-  }
-}
+import { playChime, startVibrateLoop, stopVibrateLoop } from '@/lib/alarm';
 
 export default function WorkoutPage() {
   const router = useRouter();
