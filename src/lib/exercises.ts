@@ -1614,9 +1614,9 @@ export const exercises: Exercise[] = [
   {
     id: 'tnf_press',
     name: { th: 'ทีเอ็นเอฟ เพรส', en: 'TNF Press' },
-    // TNF Press: เหมือน landmine press แต่จับด้ามทแยงหนึ่งมือหนึ่ง ดันขึ้นเฉียงเหนือหัว
-    primaryMuscles: ['Shoulders'],
-    secondaryMuscles: ['Triceps', 'Upper Chest', 'Core'],
+    // TNF Press: ท่าเพรสเฉียงขึ้น (landmine style) เน้น upper chest เป็นหลัก
+    primaryMuscles: ['Upper Chest'],
+    secondaryMuscles: ['Front Delts', 'Triceps', 'Core'],
     equipment: ['Barbell'],
     instructions: {
       th: 'จับบาร์เบลปลายเดียวที่ไหล่ ฝ่ามือหันเข้าหาตัว ตัวตรง ดันขึ้นเฉียงเหนือหัวจนแขนตรง พร้อมก้าวเท้าหน้าเล็กน้อย แล้วลงกลับตำแหน่งเดิม สลับข้าง',
