@@ -258,6 +258,8 @@ const th: Record<string, string> = {
   'Timer counting down': 'กำลังนับถอยหลัง',
   'Timer paused': 'หยุดชั่วคราว',
   'Press Start to go again': 'กดเริ่มใหม่เพื่อจับเวลาอีกรอบ',
+  'Finish Workout': 'จบการฝึก',
+  'Finish Confirmation': 'คุณบันทึกเซตไว้แล้ว {n} เซต ยืนยันจบการฝึกหรือไม่?',
   'Completed Sets': 'เซตที่เสร็จ',
   'Calories (est.)': 'แคลอรี่ (ประมาณ)',
   '#Set': '#เซต',

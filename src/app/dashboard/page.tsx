@@ -335,7 +335,7 @@ export default function DashboardPage() {
     let recentDuration = 0, priorDuration = 0;
 
     for (const workout of userData.workouts) {
-      const mins = workout.duration || 0;
+      const mins = Math.round((workout.duration || 0) / 60); // duration is seconds
       let sets = 0;
       let volume = 0;
       for (const exercise of workout.exercises) {
@@ -595,7 +595,7 @@ export default function DashboardPage() {
         />
         <StatCard
           title={t('Total Training Time')}
-          value={Math.round(stats.totalDuration / 60)}
+          value={Math.round(stats.totalDuration / 3600)}
           subtitle={t('hours')}
           icon="⏱️"
           trend={{ value: Math.round((stats.recentDuration - stats.priorDuration) / 60), label: t('vs last week') }}

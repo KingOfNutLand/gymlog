@@ -40,6 +40,8 @@ export default function WorkoutPage() {
   
   const [showExerciseModal, setShowExerciseModal] = useState(false);
   const [showDayModal, setShowDayModal] = useState(false);
+  const [showFinishConfirm, setShowFinishConfirm] = useState(false);
+  const [defaultRestSeconds] = useState(120);
   const [newDayName, setNewDayName] = useState('');
   const [selectedDayId, setSelectedDayId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -47,8 +49,8 @@ export default function WorkoutPage() {
   const [restTimer, setRestTimer] = useState<{ exerciseId: string; setId: string; endsAt: number } | null>(null);
   const [now, setNow] = useState(() => Date.now());
   // Countdown timer (user-set minutes + seconds), independent of the elapsed clock.
-  const [countdownMinutes, setCountdownMinutes] = useState('');
-  const [countdownSeconds, setCountdownSeconds] = useState('');
+  const [countdownMinutes, setCountdownMinutes] = useState(String(Math.floor(defaultRestSeconds / 60)));
+  const [countdownSeconds, setCountdownSeconds] = useState(String(defaultRestSeconds % 60));
   const [countdownRemaining, setCountdownRemaining] = useState(0);
   const [countdownEndsAt, setCountdownEndsAt] = useState<number | null>(null);
   const [countdownRunning, setCountdownRunning] = useState(false);
@@ -179,7 +181,7 @@ export default function WorkoutPage() {
                         {day && <span className="font-medium text-emerald-600 dark:text-emerald-400">{pickName(day.name, lang)} • </span>}
                         {t('{n} exercises', { n: workout.exercises.length })} • 
                         {t('{n} sets', { n: workout.totalSets })} • 
-                        {workout.duration} {t('min')}
+                        {Math.floor((workout.duration || 0) / 60)}m {String((workout.duration || 0) % 60).padStart(2, '0')}s
                       </p>
                     </div>
                     <span className="text-sm text-emerald-600 dark:text-emerald-400 font-medium">
@@ -282,11 +284,10 @@ export default function WorkoutPage() {
     ? workoutDays.find(day => day.id === currentWorkout.workoutDayId)
     : undefined;
 
-  const handleEndWorkout = async () => {
+  const handleConfirmFinish = async () => {
+    setShowFinishConfirm(false);
     const completed = await endWorkout();
-    if (completed) {
-      router.push(`/dashboard/workout/${completed.id}`);
-    }
+    if (completed) router.push(`/dashboard/workout/${completed.id}`);
   };
 
   const countdownMins = parseInt(countdownMinutes) || 0;
@@ -337,7 +338,8 @@ export default function WorkoutPage() {
     addSet(exerciseId);
   };
 
-  const handleStartRestTimer = (exerciseId: string, setId: string, seconds: number = 120) => {
+  const handleStartRestTimer = (exerciseId: string, setId: string) => {
+    const seconds = defaultRestSeconds;
     setNow(Date.now());
     setRestTimer({ exerciseId, setId, endsAt: Date.now() + seconds * 1000 });
   };
@@ -389,7 +391,7 @@ export default function WorkoutPage() {
           <Button variant="secondary" onClick={() => setShowExerciseModal(true)}>
             {t('+ Add Exercise')}
           </Button>
-          <Button variant="ghost" onClick={handleEndWorkout}>
+          <Button variant="ghost" onClick={() => setShowFinishConfirm(true)}>
             {t('Finish')}
           </Button>
         </div>
@@ -407,7 +409,7 @@ export default function WorkoutPage() {
           value={countdownMinutes}
           onChange={(e) => handleCountdownInput('min', e.target.value)}
           disabled={countdownRunning}
-          placeholder="45"
+          placeholder="00"
           aria-label={t('Rest minutes')}
           className="w-16 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-center focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
         />
@@ -606,6 +608,19 @@ export default function WorkoutPage() {
               <Button variant={restTimerFinished ? 'secondary' : 'primary'} className="flex-1" onClick={() => { setNow(Date.now()); setRestTimer(prev => prev ? { ...prev, endsAt: Math.max(prev.endsAt, Date.now()) + 60000 } : null); }}>
                 {t('+1 min')}
               </Button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Finish Confirm Modal */}
+      {showFinishConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => setShowFinishConfirm(false)}>
+          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 text-center" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{t('Finish Workout')}</h3>
+            <p className="text-slate-500 dark:text-slate-400 mb-6">{t('Finish Confirmation', { n: totalSets })}</p>
+            <div className="flex gap-3 justify-center">
+              <Button variant="ghost" onClick={() => setShowFinishConfirm(false)}>{t('Cancel')}</Button>
+              <Button variant="primary" onClick={handleConfirmFinish}>{t('Finish')}</Button>
             </div>
           </div>
         </div>

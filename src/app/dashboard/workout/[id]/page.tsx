@@ -184,7 +184,7 @@ export default function WorkoutDetailPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
-        <StatCard title={t('Duration')} value={`${workout.duration || 0} ${t('min')}`} icon="⏱️" />
+        <StatCard title={t('Duration')} value={`${Math.floor((workout.duration || 0) / 60)}:${String((workout.duration || 0) % 60).padStart(2, '0')} min`} icon="⏱️" />
         <StatCard title={t('Exercises')} value={workout.exercises.length} icon="🏋️" />
         <StatCard title={t('Completed Sets')} value={totalSets} icon="✅" />
         <StatCard title={t('Total Volume')} value={`${fmtWt(totalVolume, unit).toLocaleString()} ${unit}`} icon="📊" />

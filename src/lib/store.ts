@@ -45,7 +45,7 @@ interface StoreState {
 
 const generateId = () => `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
-const calculateWorkoutStats = (workout: WorkoutSession, allExercises: Exercise[], durationMinutes: number) => {
+const calculateWorkoutStats = (workout: WorkoutSession, allExercises: Exercise[], durationSeconds: number) => {
   let totalVolume = 0;
   let totalSets = 0;
 
@@ -65,7 +65,7 @@ const calculateWorkoutStats = (workout: WorkoutSession, allExercises: Exercise[]
       : []
   );
   const met = performedMet.length ? Math.max(...performedMet) : 3;
-  const estimatedCalories = Math.round(met * 70 * (durationMinutes / 60));
+  const estimatedCalories = Math.round(met * 70 * (durationSeconds / 3600));
 
   return { totalVolume, totalSets, estimatedCalories };
 };
@@ -168,9 +168,9 @@ export const useStore = create<StoreState>()(
           currentWorkout: newWorkout,
           isWorkoutActive: true,
           workoutStartTime: Date.now(),
-          workoutTimerRunning: false,
+          workoutTimerRunning: true,
           workoutAccumulatedMs: 0,
-          workoutLastResumeAt: null,
+          workoutLastResumeAt: Date.now(),
         });
       },
 
@@ -198,7 +198,7 @@ export const useStore = create<StoreState>()(
         // Duration = only the time the timer actually ran, excluding pauses.
         const elapsedMs = workoutAccumulatedMs +
           (workoutTimerRunning && workoutLastResumeAt ? endedAt - workoutLastResumeAt : 0);
-        const duration = Math.max(1, Math.round(elapsedMs / 60000));
+        const duration = Math.max(1, Math.round(elapsedMs / 1000));
         const stats = calculateWorkoutStats(currentWorkout, allExercises, duration);
 
         const completedWorkout: WorkoutSession = {

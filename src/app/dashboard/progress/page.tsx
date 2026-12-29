@@ -212,7 +212,7 @@ export default function ProgressPage() {
         />
         <StatCard
           title={t('Total Time')}
-          value={`${Math.round(workouts.reduce((sum, w) => sum + (w.duration || 0), 0) / 60)}h`}
+          value={`${Math.round(workouts.reduce((sum, w) => sum + (w.duration || 0), 0) / 3600)}h`}
           icon="⏱️"
         />
       </div>
@@ -331,7 +331,7 @@ function VolumeChart({ data }: { data: VolumeDataPoint[] }) {
       </div>
 
       {/* Chart bars */}
-      <div className="absolute left-16 right-4 bottom-12 top-0 flex items-end gap-1">
+      <div className="absolute left-16 right-4 bottom-12 top-[-4px] flex items-end gap-1 min-h-[200px]">
         {data.map((point) => (
           <div key={point.date} className="flex-1 flex flex-col items-center min-w-[30px]">
             <div
@@ -469,7 +469,7 @@ function ExerciseDetailChart({ data }: { data: ExerciseProgress }) {
               </tr>
             </thead>
             <tbody>
-              {data.data.slice(-10).reverse().map((set, i) => (
+              {data.data.slice(0, 10).map((set, i) => (
                 <tr key={i} className="border-b border-slate-100 dark:border-slate-800">
                   <td className="py-2">{new Date(set.date).toLocaleDateString(localeTag(lang))}</td>
                   <td className="py-2 text-center font-mono">{fmtWt(set.weight, unit)} {unit}</td>
@@ -510,7 +510,7 @@ function ProgressLineChart({ data, color }: { data: { date: number; value: numbe
           fill={`url(#gradient-${color})`}
           d={[
             `M${8},${192}`,
-            ...data.map((point, i) => {
+            data.map((point, i) => {
               const x = (i / (data.length - 1)) * 384 + 8;
               const y = 192 - ((point.value - minVal) / range) * 184;
               return `${i === 0 ? 'M' : 'L'}${x},${y}`;
@@ -537,8 +537,9 @@ function ExerciseSummaryCard({ prog, onClick }: { prog: ExerciseProgress; onClic
   const unit = useStore((s) => s.userData.unit);
   const t = useT();
   const lang = useLang();
-  const latestSession = prog.data[prog.data.length - 1];
-  const firstSession = prog.data[0];
+  // data is newest→oldest; compare first (newest) against last (oldest).
+  const latestSession = prog.data[0];
+  const firstSession = prog.data[prog.data.length - 1];
   const weightChange = latestSession.weight - firstSession.weight;
   const volumeChange = latestSession.volume - firstSession.volume;
 

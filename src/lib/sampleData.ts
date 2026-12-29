@@ -96,17 +96,17 @@ export function buildSampleData(now: number): {
         };
       });
 
-      const duration = 60 + ((week + p) % 3) * 5;
+      const duration = (60 + ((week + p) % 3) * 5) * 60; // seconds
       workouts.push({
         id: `w-${n++}`,
         workoutDayId: plan.dayId,
         startedAt: startedAt.getTime(),
-        endedAt: startedAt.getTime() + duration * 60000,
+        endedAt: startedAt.getTime() + duration * 1000,
         exercises: list,
         duration,
         totalVolume,
         totalSets,
-        estimatedCalories: Math.round(5 * 70 * (duration / 60)),
+        estimatedCalories: Math.round(5 * 70 * (duration / 3600)),
       });
     });
   }
