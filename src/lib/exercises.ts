@@ -1612,6 +1612,20 @@ export const exercises: Exercise[] = [
   },
 
   {
+    id: 'tnf_press',
+    name: { th: 'ทีเอ็นเอฟ เพรส', en: 'TNF Press' },
+    // TNF Press: เหมือน landmine press แต่จับด้ามทแยงหนึ่งมือหนึ่ง ดันขึ้นเฉียงเหนือหัว
+    primaryMuscles: ['Shoulders'],
+    secondaryMuscles: ['Triceps', 'Upper Chest', 'Core'],
+    equipment: ['Barbell'],
+    instructions: {
+      th: 'จับบาร์เบลปลายเดียวที่ไหล่ ฝ่ามือหันเข้าหาตัว ตัวตรง ดันขึ้นเฉียงเหนือหัวจนแขนตรง พร้อมก้าวเท้าหน้าเล็กน้อย แล้วลงกลับตำแหน่งเดิม สลับข้าง',
+      en: 'Grip one end of a barbell at your shoulder, palm facing in, press up and forward diagonally overhead until arm is locked, small forward stance, lower controlled, alternate sides'
+    },
+    metValue: 4.5
+  },
+
+  {
     id: 'incline_push_up',
     name: { th: 'อินไคลน์ พุชอัพ', en: 'Incline Push-up' },
     primaryMuscles: ['Chest'],
