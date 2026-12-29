@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useStore } from '@/lib/store';
 import { exportData, importData, clearAllData, getLastBackupAt } from '@/lib/storage';
 import { toKg } from '@/lib/units';
@@ -19,7 +19,10 @@ export default function SettingsPage() {
   const [clearing, setClearing] = useState(false);
   const [showImportConfirm, setShowImportConfirm] = useState(false);
   const [importMode, setImportMode] = useState<'replace' | 'merge'>('replace');
-  const lastBackupAt = getLastBackupAt();
+  const [lastBackupAt, setLastBackupAt] = useState<number | null>(null);
+  useEffect(() => {
+    setLastBackupAt(getLastBackupAt());
+  }, []);
   const [measurement, setMeasurement] = useState({ weight: '', waist: '', bodyFat: '' });
   const [savingMeasurement, setSavingMeasurement] = useState(false);
 
