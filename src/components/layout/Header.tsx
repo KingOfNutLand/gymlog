@@ -26,7 +26,7 @@ export function Header() {
           <div className="flex items-center gap-8">
             <Link href="/dashboard" className="group flex items-center gap-2.5">
               <img
-                src="/icon-512.png"
+                src="/icon-512.png?v=2"
                 alt=""
                 width={36}
                 height={36}

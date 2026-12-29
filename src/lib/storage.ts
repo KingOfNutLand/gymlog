@@ -256,35 +256,80 @@ export async function exportData(): Promise<string> {
   return JSON.stringify(exportData, null, 2);
 }
 
-export async function importData(json: string): Promise<void> {
+type ImportMode = 'replace' | 'merge';
+
+interface ImportedData {
+  version: number;
+  exportedAt: number;
+  userData: UserData;
+  workouts: WorkoutSession[];
+  measurements: BodyMeasurement[];
+}
+
+function isValidImport(data: unknown): data is ImportedData {
+  if (!data || typeof data !== 'object') return false;
+  const d = data as Record<string, unknown>;
+  if (!Array.isArray(d.workouts)) return false;
+  if (!Array.isArray(d.measurements)) return false;
+  if (!d.userData || typeof d.userData !== 'object') return false;
+  const ud = d.userData as Record<string, unknown>;
+  if (!Array.isArray(ud.workouts)) return false;
+  if (!Array.isArray(ud.workoutDays)) return false;
+  if (!Array.isArray(ud.customExercises)) return false;
+  if (!Array.isArray(ud.bodyMeasurements)) return false;
+  return true;
+}
+
+export async function importData(json: string, mode: ImportMode = 'replace'): Promise<void> {
   const data = JSON.parse(json);
-  
-  if (data.userData) {
-    await saveUserData(data.userData);
+
+  if (!isValidImport(data)) {
+    throw new Error('Invalid backup file');
   }
-  
+
+  if (mode === 'replace') {
+    await saveUserData(data.userData);
+
+    const db = await getDB();
+    const tx = db.transaction(['workoutSessions', 'bodyMeasurements', 'exercises'], 'readwrite');
+    // Clear existing data so stale sessions don't resurface on next export.
+    await tx.objectStore('workoutSessions').clear();
+    await tx.objectStore('bodyMeasurements').clear();
+    await tx.objectStore('exercises').clear();
+    await tx.done;
+  } else {
+    // Merge: keep local data, overwrite matching ids, add new ones.
+    const local = await getUserData();
+    const mergedWorkouts = [...local.workouts];
+    for (const bw of data.userData.workouts) {
+      const idx = mergedWorkouts.findIndex(w => w.id === bw.id);
+      if (idx >= 0) mergedWorkouts[idx] = bw;
+      else mergedWorkouts.push(bw);
+    }
+    await saveUserData({
+      ...data.userData,
+      workouts: mergedWorkouts,
+      workoutDays: [...(local.workoutDays ?? []), ...(data.userData.workoutDays ?? [])],
+      customExercises: [...(local.customExercises ?? []), ...(data.userData.customExercises ?? [])],
+      bodyMeasurements: [...(local.bodyMeasurements ?? []), ...(data.userData.bodyMeasurements ?? [])],
+    });
+  }
+
   const db = await getDB();
   const tx = db.transaction(['workoutSessions', 'bodyMeasurements', 'exercises'], 'readwrite');
-  
-  if (data.workouts) {
-    for (const workout of data.workouts) {
-      await tx.objectStore('workoutSessions').put(workout);
-    }
+
+  for (const workout of data.workouts) {
+    await tx.objectStore('workoutSessions').put(workout);
   }
-  
-  if (data.measurements) {
-    for (const measurement of data.measurements) {
-      await tx.objectStore('bodyMeasurements').put(measurement);
-    }
+
+  for (const measurement of data.measurements) {
+    await tx.objectStore('bodyMeasurements').put(measurement);
   }
-  
-  // Import custom exercises from userData.customExercises
-  if (data.userData?.customExercises) {
-    for (const ex of data.userData.customExercises) {
-      await tx.objectStore('exercises').put(ex);
-    }
+
+  for (const ex of data.userData.customExercises) {
+    await tx.objectStore('exercises').put(ex);
   }
-  
+
   await tx.done;
   markBackedUp();
 }

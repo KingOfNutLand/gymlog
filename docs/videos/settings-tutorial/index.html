@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>GymNut Settings Tutorial</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    #root { width: 100%; height: 100vh; }
+    .scene { display: none; width: 100%; height: 100%; }
+    .scene.active { display: block; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module">
+    import { Timeline } from 'https://unpkg.com/hyperframes@latest/dist/hyperframes.js';
+    import { default as scenes } from './scenes.js';
+
+    const tl = new Timeline({
+      duration: 45,
+      data: {
+        'scene1': { start: 0, duration: 15 },
+        'scene2': { start: 15, duration: 15 },
+        'scene3': { start: 30, duration: 15 },
+      },
+    });
+
+    const root = document.getElementById('root');
+    const sceneHosts = document.createElement('div');
+    sceneHosts.id = 'scene-hosts';
+    root.appendChild(sceneHosts);
+
+    Object.entries(scenes).forEach(([id, html]) => {
+      const host = document.createElement('div');
+      host.id = `scene-${id}`;
+      host.className = 'scene';
+      host.setAttribute('data-composition-id', id);
+      host.innerHTML = html;
+      sceneHosts.appendChild(host);
+    });
+
+    tl.mount(sceneHosts);
+  </script>
+</body>
+</html>

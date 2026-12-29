@@ -131,7 +131,7 @@ function EmptyState() {
   return (
     <Card variant="outlined" padding="lg" className="text-center">
       <img
-        src="/icon-512.png"
+        src="/icon-512.png?v=2"
         alt=""
         width={96}
         height={96}
