@@ -8,6 +8,7 @@ import { useLang, useT } from '@/lib/i18n';
 const navItems = [
   { href: '/dashboard', label: { th: 'แดชบอร์ด', en: 'Dashboard' }, icon: '📊' },
   { href: '/dashboard/workout', label: { th: 'ออกกำลังกาย', en: 'Workout' }, icon: '🏋️' },
+  { href: '/dashboard/history', label: { th: 'ประวัติ', en: 'History' }, icon: '📜' },
   { href: '/dashboard/exercises', label: { th: 'คลังท่า', en: 'Exercises' }, icon: '📚' },
   { href: '/dashboard/progress', label: { th: 'ความก้าวหน้า', en: 'Progress' }, icon: '📈' },
   { href: '/dashboard/trash', label: { th: 'ถังขยะ', en: 'Trash' }, icon: '🗑️' },

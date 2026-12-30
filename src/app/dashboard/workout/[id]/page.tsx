@@ -219,7 +219,7 @@ export default function WorkoutDetailPage() {
             </Button>
           )}
           {!editing && (
-            <Button variant="ghost" className="text-red-600 dark:text-red-400" onClick={() => setShowDeleteConfirm(true)}>
+            <Button variant="danger" className="border-2 border-red-600 dark:border-red-400 text-red-600 dark:text-red-400" onClick={() => setShowDeleteConfirm(true)}>
               🗑️ {t('Move to Trash')}
             </Button>
           )}
