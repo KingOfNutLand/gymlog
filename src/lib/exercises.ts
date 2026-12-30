@@ -386,6 +386,19 @@ export const exercises: Exercise[] = [
     metValue: 3.5
   },
   {
+    id: 'bent_arm_pullover',
+    name: { th: 'เบนท์-อาร์ม พูลออเวอร์', en: 'Bent-Arm Pullover' },
+    // Bent-Arm Pullover: พูลออเวอร์แบบงอศอก (ไม่ใช่ straight-arm) เน้นลัท+หน้าอก ศอกงอค้างราว 90 องศาตลอดการเคลื่อนไหว
+    primaryMuscles: ['Lats', 'Chest'],
+    secondaryMuscles: ['Triceps', 'Serratus Anterior'],
+    equipment: ['Dumbbell', 'Bench'],
+    instructions: {
+      th: 'นอนบนเตียง ถือดัมเบลล์สองมือ งอศอกค้างราว 90 องศา แกว่งลงหลังหัวจนแขนขนานพื้น รู้สึกยืดลัทและหน้าอก แล้วดึงกลับขึ้นมาเหนือหน้าอก ศอกงอค้างตลอด ควบคุมช้าๆ',
+      en: 'Lie on bench, hold a dumbbell with both hands, elbows bent and locked at ~90 deg, arc back over head until upper arms are parallel to the floor, feel the lat and chest stretch, then pull back up over your chest, elbows bent throughout, slow control'
+    },
+    metValue: 3.5
+  },
+  {
     id: 'push_up',
     name: { th: 'พุชอัพ', en: 'Push-up' },
     primaryMuscles: ['Chest', 'Triceps', 'Front Delts'],
@@ -2450,6 +2463,19 @@ export const exercises: Exercise[] = [
     instructions: {
       th: 'ยืนก้มแตะพื้น เดินมือไปหน้าเป็นท่าแพลงก์ แล้วเดินมือกลับมายืน',
       en: 'Stand, fold forward to floor, walk hands out to plank, walk back and stand'
+    },
+    metValue: 4.5
+  },
+  {
+    id: 'keenan_flap',
+    name: { th: 'คีนัน แฟลป', en: 'Keenan Flap' },
+    // Keenan Flap: ลัทสายเคเบิลแบบคล้องปลอกที่ต้นแขน (ไม่จับมือจับ) เคเบิลดึงที่ต้นแขน ข้อศอกไม่ทำงาน ขยับที่ไหล่ล้วน
+    primaryMuscles: ['Lats'],
+    secondaryMuscles: ['Rear Delts', 'Rhomboids'],
+    equipment: ['Cable Machine', 'Ankle Strap'],
+    instructions: {
+      th: 'สวมปลอกเกาะรอบต้นแขนเหนือข้อศอก หันหน้าเข้าเครื่อง รอกสูงเหนือหัว งอศอกค้าง 90-120 องศา ดึงต้นแขนจากด้านหน้าลงและไปด้านหลังจนชิดลำตัว ลำตัวนิ่ง ใช้น้ำหนักเบา ควบคุมช้าๆ แล้วสลับข้าง (อีกแบบ: รอกระดับไหล่ ยืนเฉียง ดึงต้นแขนจากด้านข้างลงมาชิดชายโครง)',
+      en: 'Strap a cuff around your upper arm just above the elbow, face the stack with the pulley above head height, keep 90-120 deg elbow bend, pull the upper arm from in front of the torso down and back to your side, torso still, light weight, slow control, alternate sides (frontal version: pulley at shoulder height, stand side-on, pull the arm from out at the side down to your ribs)'
     },
     metValue: 4.5
   },
