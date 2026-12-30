@@ -58,6 +58,8 @@ const th: Record<string, string> = {
   sets: 'เซต',
   'total': 'รวม',
   vol: 'ปริมาณ',
+  'Move up': 'เลื่อนขึ้น',
+  'Move down': 'เลื่อนลง',
   min: 'นาที',
   sec: 'วินาที',
 
