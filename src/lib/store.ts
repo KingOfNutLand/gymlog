@@ -20,6 +20,7 @@ interface StoreState {
   loadSampleData: () => Promise<void>;
   startWorkout: (workoutDayId?: string) => void;
   toggleWorkoutTimer: () => void;
+  resetWorkoutClock: () => void;
   endWorkout: () => Promise<WorkoutSession | null>;
   addExerciseToWorkout: (exerciseId: string) => void;
   removeExerciseFromWorkout: (exerciseId: string) => void;
@@ -174,9 +175,10 @@ export const useStore = create<StoreState>()(
           currentWorkout: newWorkout,
           isWorkoutActive: true,
           workoutStartTime: Date.now(),
-          workoutTimerRunning: true,
+          // Clock starts paused at 0:00 — the user presses Start to begin timing.
+          workoutTimerRunning: false,
           workoutAccumulatedMs: 0,
-          workoutLastResumeAt: Date.now(),
+          workoutLastResumeAt: null,
         });
       },
 
@@ -191,6 +193,13 @@ export const useStore = create<StoreState>()(
           };
         }
         return { workoutTimerRunning: true, workoutLastResumeAt: Date.now() };
+      }),
+
+      // Zero the elapsed clock; stays paused until the user presses Start.
+      resetWorkoutClock: () => set({
+        workoutTimerRunning: false,
+        workoutAccumulatedMs: 0,
+        workoutLastResumeAt: null,
       }),
 
       endWorkout: async () => {

@@ -14,7 +14,7 @@ export default function WorkoutPage() {
   const t = useT();
   const lang = useLang();
   const muscle = useMuscle();
-  const { 
+  const {
     userData, 
     currentWorkout, 
     isWorkoutActive, 
@@ -22,6 +22,7 @@ export default function WorkoutPage() {
     workoutAccumulatedMs,
     workoutLastResumeAt,
     toggleWorkoutTimer,
+    resetWorkoutClock,
     startWorkout, 
     endWorkout, 
     addExerciseToWorkout, 
@@ -338,6 +339,11 @@ export default function WorkoutPage() {
     addSet(exerciseId);
   };
 
+  // Reset the elapsed clock to 0:00 and keep it paused until the user presses Start.
+  const resetWorkoutTimer = () => {
+    resetWorkoutClock();
+  };
+
   const handleStartRestTimer = (exerciseId: string, setId: string) => {
     const seconds = defaultRestSeconds;
     setNow(Date.now());
@@ -369,6 +375,11 @@ export default function WorkoutPage() {
           >
             {workoutTimerRunning ? t('⏸ Pause') : t('▶ Start')}
           </Button>
+          {!workoutTimerRunning && elapsedSeconds > 0 && (
+            <Button size="sm" variant="ghost" onClick={resetWorkoutTimer}>
+              {t('🔄 Reset')}
+            </Button>
+          )}
           <div className="hidden sm:block border-l border-slate-200 dark:border-slate-700 pl-4">
             <p className="text-sm text-slate-500 dark:text-slate-400">{t('Duration')}</p>
             {activeDay && (
