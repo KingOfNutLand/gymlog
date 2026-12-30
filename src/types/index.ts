@@ -45,6 +45,7 @@ export interface WorkoutSession {
   totalVolume: number;
   totalSets: number;
   estimatedCalories: number;
+  deletedAt?: number; // timestamp when moved to trash (for auto-expiry)
 }
 
 export interface BodyMeasurement {

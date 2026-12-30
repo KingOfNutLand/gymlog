@@ -37,6 +37,7 @@ interface StoreState {
   moveWorkoutToTrash: (id: string) => Promise<void>;
   restoreWorkout: (id: string) => Promise<void>;
   permanentlyDeleteWorkout: (id: string) => Promise<void>;
+  purgeExpiredTrash: () => Promise<void>;
   addCustomExercise: (exercise: Exercise) => Promise<void>;
   updateCustomExercise: (exercise: Exercise) => Promise<void>;
   deleteCustomExercise: (id: string) => Promise<void>;
@@ -412,9 +413,26 @@ export const useStore = create<StoreState>()(
         const session = await getWorkoutSession(id);
         if (!session) return;
         await deleteWorkoutSession(id);
+        const sessionWithTimestamp = { ...session, deletedAt: Date.now() };
         await updateUserData((d: UserData) => ({
           ...d,
-          deletedWorkouts: [...(d.deletedWorkouts || []), session],
+          deletedWorkouts: [...(d.deletedWorkouts || []), sessionWithTimestamp],
+        }));
+        const fresh = await getUserData();
+        set({ userData: fresh });
+      },
+
+      purgeExpiredTrash: async () => {
+        const { userData } = get();
+        const deletedWorkouts = userData.deletedWorkouts || [];
+        const now = Date.now();
+        const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
+        const expired = deletedWorkouts.filter(w => w.deletedAt && now - w.deletedAt > THIRTY_DAYS);
+        if (expired.length === 0) return;
+        const expiredIds = new Set(expired.map(w => w.id));
+        await updateUserData((d: UserData) => ({
+          ...d,
+          deletedWorkouts: (d.deletedWorkouts || []).filter(w => !expiredIds.has(w.id)),
         }));
         const fresh = await getUserData();
         set({ userData: fresh });
@@ -493,6 +511,7 @@ export const useStore = create<StoreState>()(
       },
 
       refreshData: async () => {
+        await get().purgeExpiredTrash();
         const userData = await getUserData();
         set({
           userData,
