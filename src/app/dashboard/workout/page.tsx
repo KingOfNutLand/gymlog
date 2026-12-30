@@ -7,7 +7,7 @@ import { useStore } from '@/lib/store';
 import { Button, Card, CardTitle, Input, Select } from '@/components/ui';
 import { WorkoutDay, WorkoutExercise, WorkoutSet } from '@/types';
 import { localeTag, pickName, useLang, useMuscle, useT } from '@/lib/i18n';
-import { playChime, startVibrateLoop, stopVibrateLoop } from '@/lib/alarm';
+import { playChime, startVibrateLoop, stopVibrateLoop, primeAlarmAudio, scheduleChime, cancelScheduledChime, getSharedAudioCtx } from '@/lib/alarm';
 
 export default function WorkoutPage() {
   const router = useRouter();
@@ -56,6 +56,8 @@ export default function WorkoutPage() {
   const [countdownEndsAt, setCountdownEndsAt] = useState<number | null>(null);
   const [countdownRunning, setCountdownRunning] = useState(false);
   const [countdownDone, setCountdownDone] = useState(false);
+  // True while any alarm-capable timer is running; keeps the audio keep-alive alive.
+  const [alarmArmed, setAlarmArmed] = useState(false);
   const [editingNotes, setEditingNotes] = useState<string | null>(null);
   const notesInputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -97,6 +99,21 @@ export default function WorkoutPage() {
     startVibrateLoop();
     return stopVibrateLoop;
   }, [alarmOn]);
+
+  // Keep a silent audio loop running while any timer is active so the audio
+  // thread stays alive with the screen off, and the scheduled chime still fires.
+  useEffect(() => {
+    if (!alarmArmed) return;
+    const audioCtx = getSharedAudioCtx();
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    gain.gain.value = 0.00005; // inaudible keep-alive
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    return () => osc.stop();
+  }, [alarmArmed]);
 
   // Countdown runs off its own deadline; pause simply stops tracking it.
   useEffect(() => {
@@ -297,6 +314,8 @@ export default function WorkoutPage() {
 
   const handleCountdownStartPause = () => {
     if (countdownRunning) {
+      // Pause: kill the chime scheduled on the audio thread so it stays silent.
+      cancelScheduledChime();
       setCountdownRunning(false);
       setCountdownEndsAt(null);
       return;
@@ -306,21 +325,31 @@ export default function WorkoutPage() {
     if (seed <= 0) return;
     setCountdownDone(false);
     setCountdownRemaining(seed);
-    setCountdownEndsAt(Date.now() + seed * 1000);
+    const endsAt = Date.now() + seed * 1000;
+    setCountdownEndsAt(endsAt);
     setCountdownRunning(true);
+    // Pre-arm audio in a user gesture + schedule the chime on the audio thread
+    // so it fires on time even with the screen off and JS timers throttled.
+    primeAlarmAudio();
+    scheduleChime(endsAt);
+    setAlarmArmed(true);
   };
 
   const handleCountdownReset = () => {
+    cancelScheduledChime();
     setCountdownRunning(false);
     setCountdownEndsAt(null);
     setCountdownDone(false);
     setCountdownRemaining(countdownSeed);
+    setAlarmArmed(false);
   };
 
   const handleCountdownStop = () => {
+    cancelScheduledChime();
     setCountdownDone(false);
     setCountdownEndsAt(null);
     setCountdownRemaining(0);
+    setAlarmArmed(false);
   };
 
   const handleCountdownInput = (field: 'min' | 'sec', value: string) => {
@@ -339,19 +368,22 @@ export default function WorkoutPage() {
     addSet(exerciseId);
   };
 
-  // Reset the elapsed clock to 0:00 and keep it paused until the user presses Start.
-  const resetWorkoutTimer = () => {
-    resetWorkoutClock();
-  };
-
   const handleStartRestTimer = (exerciseId: string, setId: string) => {
     const seconds = defaultRestSeconds;
     setNow(Date.now());
-    setRestTimer({ exerciseId, setId, endsAt: Date.now() + seconds * 1000 });
+    const endsAt = Date.now() + seconds * 1000;
+    setRestTimer({ exerciseId, setId, endsAt });
+    // Pre-arm audio in a user gesture + schedule the chime on the audio thread
+    // so it fires on time even with the screen off and JS timers throttled.
+    primeAlarmAudio();
+    scheduleChime(endsAt);
+    setAlarmArmed(true);
   };
 
   const handleCancelRestTimer = () => {
+    cancelScheduledChime();
     setRestTimer(null);
+    setAlarmArmed(false);
   };
 
   const formatRestTime = (seconds: number) => {
@@ -376,7 +408,7 @@ export default function WorkoutPage() {
             {workoutTimerRunning ? t('⏸ Pause') : t('▶ Start')}
           </Button>
           {!workoutTimerRunning && elapsedSeconds > 0 && (
-            <Button size="sm" variant="ghost" onClick={resetWorkoutTimer}>
+            <Button size="sm" variant="ghost" onClick={resetWorkoutClock}>
               {t('🔄 Reset')}
             </Button>
           )}
