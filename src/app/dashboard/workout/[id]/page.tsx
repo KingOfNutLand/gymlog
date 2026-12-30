@@ -19,13 +19,14 @@ export default function WorkoutDetailPage() {
   const unit = userData.unit;
   const [workout, setWorkout] = useState<WorkoutSession | null>(null);
   const [isRunning, setIsRunning] = useState(false);
-  const [remainingTime, setRemainingTime] = useState(0);
+  const [elapsedTime, setElapsedTime] = useState(0);
   const [timerDone, setTimerDone] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<WorkoutSession | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [saving, setSaving] = useState(false);
-  const endsAtRef = useRef<number | null>(null);
+  const startTimeRef = useRef<number | null>(null);
+  const accumulatedRef = useRef<number>(0);
   const id = params.id;
 
   useEffect(() => {
@@ -52,17 +53,14 @@ export default function WorkoutDetailPage() {
     fetchWorkout();
   }, [id, router, userData.workouts]);
 
-  // Countdown from a Date.now() deadline so it survives the screen being off.
+  // Count-up timer that survives screen off / tab switch.
   useEffect(() => {
-    if (!isRunning || endsAtRef.current === null) return;
+    if (!isRunning || startTimeRef.current === null) return;
+    const startTime = startTimeRef.current;
     const tick = () => {
-      const left = Math.max(0, Math.ceil(((endsAtRef.current ?? 0) - Date.now()) / 1000));
-      setRemainingTime(left);
-      if (left <= 0) {
-        endsAtRef.current = null;
-        setIsRunning(false);
-        setTimerDone(true);
-      }
+      const now = Date.now();
+      const elapsed = accumulatedRef.current + (now - startTime);
+      setElapsedTime(Math.floor(elapsed / 1000));
     };
     tick();
     const interval = setInterval(tick, 1000);
@@ -74,36 +72,29 @@ export default function WorkoutDetailPage() {
     };
   }, [isRunning]);
 
-  // Chime once and vibrate continuously until the user starts or resets the timer.
-  useEffect(() => {
-    if (!timerDone) return;
-    playChime();
-    startVibrateLoop();
-    return stopVibrateLoop;
-  }, [timerDone]);
-
   const startTimer = () => {
     if (isRunning) return;
     setTimerDone(false);
-    // Seed from workout duration only when the user presses Start — never on page load
-    const seed = remainingTime > 0 ? remainingTime : (workout?.duration ?? 0) * 60;
-    if (seed <= 0) return;
-    endsAtRef.current = Date.now() + seed * 1000;
-    setRemainingTime(seed);
+    // Resume from accumulated time if paused, else start from 0
+    startTimeRef.current = Date.now();
     setIsRunning(true);
   };
 
   const stopTimer = () => {
-    if (isRunning) {
+    if (isRunning && startTimeRef.current) {
+      const now = Date.now();
+      accumulatedRef.current += now - startTimeRef.current;
+      startTimeRef.current = null;
       setIsRunning(false);
-      endsAtRef.current = null;
     }
   };
 
   const resetTimer = () => {
     stopTimer();
     setTimerDone(false);
-    setRemainingTime(0);
+    setElapsedTime(0);
+    accumulatedRef.current = 0;
+    startTimeRef.current = null;
   };
 
   const startEdit = () => {
@@ -251,17 +242,21 @@ export default function WorkoutDetailPage() {
         </div>
       </div>
 
-      {/* Timer Display — visible while running, paused, or ringing; hidden after reset */}
-      {(remainingTime > 0 || timerDone) && (
-        <Card variant="outlined" padding="md" className="text-center">
-          <div className={`text-5xl font-bold mb-2 ${timerDone ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
-            {timerDone ? t("Time's up!") : `${Math.floor(remainingTime / 60)}:${String(remainingTime % 60).padStart(2, '0')}`}
-          </div>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            {timerDone ? t('Press Start to go again') : isRunning ? t('Timer counting down') : t('Timer paused')}
-          </p>
-        </Card>
-      )}
+      {/* Timer Display — visible while running, paused, or after reset (shows 0) */}
+      <Card variant="outlined" padding="md" className="text-center">
+        <div className={`text-5xl font-bold mb-2 ${isRunning ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-400'}`}>
+          {isRunning ? (
+            `${Math.floor(elapsedTime / 60)}:${String(elapsedTime % 60).padStart(2, '0')}`
+          ) : timerDone ? (
+            t("Time's up!")
+          ) : (
+            `${Math.floor(elapsedTime / 60)}:${String(elapsedTime % 60).padStart(2, '0')}`
+          )}
+        </div>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          {isRunning ? t('Timer running') : timerDone ? t('Press Start to go again') : t('Timer stopped')}
+        </p>
+      </Card>
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
