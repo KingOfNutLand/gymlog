@@ -130,6 +130,24 @@ export async function getWorkoutSession(id: string): Promise<WorkoutSession | un
   return db.get('workoutSessions', id);
 }
 
+export async function updateWorkoutSession(session: WorkoutSession): Promise<void> {
+  const db = await getDB();
+  await db.put('workoutSessions', session);
+  await updateUserData(d => ({
+    ...d,
+    workouts: d.workouts.map(w => (w.id === session.id ? session : w)),
+  }));
+}
+
+export async function deleteWorkoutSession(id: string): Promise<void> {
+  const db = await getDB();
+  await db.delete('workoutSessions', id);
+  await updateUserData(d => ({
+    ...d,
+    workouts: d.workouts.filter(w => w.id !== id),
+  }));
+}
+
 export async function addBodyMeasurement(measurement: BodyMeasurement): Promise<void> {
   const db = await getDB();
   const tx = db.transaction('bodyMeasurements', 'readwrite');

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { UserData, WorkoutSession, BodyMeasurement, Exercise, WorkoutSet, WorkoutExercise, WorkoutDay } from '@/types';
 import { exercises } from '@/lib/exercises';
-import { getUserData, saveUserData, addWorkoutSession, addBodyMeasurement, addCustomExercise, updateCustomExercise, deleteCustomExercise, addWorkoutDay, deleteWorkoutDay } from '@/lib/storage';
+import { getUserData, saveUserData, addWorkoutSession, updateWorkoutSession, deleteWorkoutSession, getWorkoutSession, addBodyMeasurement, addCustomExercise, updateCustomExercise, deleteCustomExercise, addWorkoutDay, deleteWorkoutDay } from '@/lib/storage';
 import { buildSampleData } from '@/lib/sampleData';
 
 interface StoreState {
@@ -32,6 +32,8 @@ interface StoreState {
   setExerciseNotes: (exerciseId: string, notes: string) => void;
   addBodyMeasurement: (measurement: BodyMeasurement) => Promise<void>;
   deleteBodyMeasurement: (id: string) => Promise<void>;
+  updateWorkout: (id: string, updater: (w: WorkoutSession) => WorkoutSession) => Promise<void>;
+  deleteWorkout: (id: string) => Promise<void>;
   addCustomExercise: (exercise: Exercise) => Promise<void>;
   updateCustomExercise: (exercise: Exercise) => Promise<void>;
   deleteCustomExercise: (id: string) => Promise<void>;
@@ -381,6 +383,26 @@ export const useStore = create<StoreState>()(
       deleteBodyMeasurement: async (id) => {
         const { deleteBodyMeasurement: deleteFromStorage } = await import('@/lib/storage');
         await deleteFromStorage(id);
+        const userData = await getUserData();
+        set({ userData });
+      },
+
+      updateWorkout: async (id, updater) => {
+        const { userData } = get();
+        const current = userData.workouts.find(w => w.id === id) ??
+          await getWorkoutSession(id);
+        if (!current) return;
+        const updated = updater({ ...current });
+        // Recompute volume/sets/calories so history and progress stay consistent.
+        const stats = calculateWorkoutStats(updated, get().allExercises, updated.duration || 0);
+        const session: WorkoutSession = { ...updated, ...stats };
+        await updateWorkoutSession(session);
+        const fresh = await getUserData();
+        set({ userData: fresh });
+      },
+
+      deleteWorkout: async (id) => {
+        await deleteWorkoutSession(id);
         const userData = await getUserData();
         set({ userData });
       },
