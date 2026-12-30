@@ -229,7 +229,7 @@ export default function WorkoutDetailPage() {
           )}
           {!editing && (
             <Button variant="ghost" className="text-red-600 dark:text-red-400" onClick={() => setShowDeleteConfirm(true)}>
-              🗑️ {t('Delete')}
+              🗑️ {t('Move to Trash')}
             </Button>
           )}
           {!isRunning && (
@@ -429,17 +429,17 @@ export default function WorkoutDetailPage() {
         })}
       </div>
 
-      {/* Delete Confirm Modal */}
+      {/* Move to Trash Confirm Modal */}
       {showDeleteConfirm && workout && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => setShowDeleteConfirm(false)}>
           <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{t('Delete workout day')}</h3>
+            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{t('Move to Trash')}</h3>
             <p className="text-slate-600 dark:text-slate-400 mb-6">
-              {t('Delete {name}', { name: new Date(workout.startedAt).toLocaleDateString(localeTag(lang)) })}
+              {t('This workout will be moved to trash. You can restore it later.')}
             </p>
             <div className="flex gap-3 justify-end">
               <Button variant="secondary" onClick={() => setShowDeleteConfirm(false)}>{t('Cancel')}</Button>
-              <Button variant="danger" onClick={handleDelete}>{t('Delete')}</Button>
+              <Button variant="danger" onClick={handleDelete}>{t('Move to Trash')}</Button>
             </div>
           </div>
         </div>

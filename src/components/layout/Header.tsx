@@ -10,6 +10,7 @@ const navItems = [
   { href: '/dashboard/workout', label: { th: 'ออกกำลังกาย', en: 'Workout' }, icon: '🏋️' },
   { href: '/dashboard/exercises', label: { th: 'คลังท่า', en: 'Exercises' }, icon: '📚' },
   { href: '/dashboard/progress', label: { th: 'ความก้าวหน้า', en: 'Progress' }, icon: '📈' },
+  { href: '/dashboard/trash', label: { th: 'ถังขยะ', en: 'Trash' }, icon: '🗑️' },
   { href: '/dashboard/settings', label: { th: 'ตั้งค่า', en: 'Settings' }, icon: '⚙️' },
 ];
 

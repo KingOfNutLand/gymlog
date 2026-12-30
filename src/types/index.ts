@@ -65,6 +65,7 @@ export interface PersonalRecord {
 }
 
 export interface UserData {
+  deletedWorkouts?: WorkoutSession[];
   workouts: WorkoutSession[];
   workoutDays: WorkoutDay[];
   customExercises: Exercise[];

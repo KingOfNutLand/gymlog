@@ -60,6 +60,7 @@ const DEFAULT_USER_DATA: UserData = {
   workoutDays: [],
   customExercises: [],
   bodyMeasurements: [],
+  deletedWorkouts: [],
   language: 'en',
   theme: 'system',
   unit: 'kg',
@@ -83,7 +84,7 @@ export async function getUserData(): Promise<UserData> {
   const db = await getDB();
   const data = await db.get('userData', 'main');
   if (!data) return DEFAULT_USER_DATA;
-  // Migrate data saved before workout days / custom exercises existed
+  // Migrate data saved before workout days / custom exercises / trash existed
   return {
     ...DEFAULT_USER_DATA,
     ...data,
@@ -92,6 +93,7 @@ export async function getUserData(): Promise<UserData> {
     workoutDays: data.workoutDays ?? [],
     customExercises: data.customExercises ?? [],
     bodyMeasurements: data.bodyMeasurements ?? [],
+    deletedWorkouts: data.deletedWorkouts ?? [],
   };
 }
 

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { UserData, WorkoutSession, BodyMeasurement, Exercise, WorkoutSet, WorkoutExercise, WorkoutDay } from '@/types';
 import { exercises } from '@/lib/exercises';
-import { getUserData, saveUserData, addWorkoutSession, updateWorkoutSession, deleteWorkoutSession, getWorkoutSession, addBodyMeasurement, addCustomExercise, updateCustomExercise, deleteCustomExercise, addWorkoutDay, deleteWorkoutDay } from '@/lib/storage';
+import { getUserData, saveUserData, addWorkoutSession, updateWorkoutSession, deleteWorkoutSession, getWorkoutSession, addBodyMeasurement, addCustomExercise, updateCustomExercise, deleteCustomExercise, addWorkoutDay, deleteWorkoutDay, updateUserData } from '@/lib/storage';
 import { buildSampleData } from '@/lib/sampleData';
 
 interface StoreState {
@@ -34,6 +34,9 @@ interface StoreState {
   deleteBodyMeasurement: (id: string) => Promise<void>;
   updateWorkout: (id: string, updater: (w: WorkoutSession) => WorkoutSession) => Promise<void>;
   deleteWorkout: (id: string) => Promise<void>;
+  moveWorkoutToTrash: (id: string) => Promise<void>;
+  restoreWorkout: (id: string) => Promise<void>;
+  permanentlyDeleteWorkout: (id: string) => Promise<void>;
   addCustomExercise: (exercise: Exercise) => Promise<void>;
   updateCustomExercise: (exercise: Exercise) => Promise<void>;
   deleteCustomExercise: (id: string) => Promise<void>;
@@ -402,9 +405,42 @@ export const useStore = create<StoreState>()(
       },
 
       deleteWorkout: async (id) => {
+        await get().moveWorkoutToTrash(id);
+      },
+
+      moveWorkoutToTrash: async (id: string) => {
+        const session = await getWorkoutSession(id);
+        if (!session) return;
         await deleteWorkoutSession(id);
-        const userData = await getUserData();
-        set({ userData });
+        await updateUserData((d: UserData) => ({
+          ...d,
+          deletedWorkouts: [...(d.deletedWorkouts || []), session],
+        }));
+        const fresh = await getUserData();
+        set({ userData: fresh });
+      },
+
+      restoreWorkout: async (id: string) => {
+        const { userData } = get();
+        const session = (userData.deletedWorkouts || []).find(w => w.id === id);
+        if (!session) return;
+        await addWorkoutSession(session);
+        await updateUserData((d: UserData) => ({
+          ...d,
+          deletedWorkouts: (d.deletedWorkouts || []).filter(w => w.id !== id),
+        }));
+        const fresh = await getUserData();
+        set({ userData: fresh });
+      },
+
+      permanentlyDeleteWorkout: async (id: string) => {
+        await deleteWorkoutSession(id);
+        await updateUserData((d: UserData) => ({
+          ...d,
+          deletedWorkouts: (d.deletedWorkouts || []).filter(w => w.id !== id),
+        }));
+        const fresh = await getUserData();
+        set({ userData: fresh });
       },
 
       addCustomExercise: async (exercise) => {
@@ -465,7 +501,7 @@ export const useStore = create<StoreState>()(
       },
 
       resetStore: () => set({
-        userData: { workouts: [], workoutDays: [], customExercises: [], bodyMeasurements: [], language: 'en', theme: 'system', unit: 'kg' },
+        userData: { workouts: [], workoutDays: [], customExercises: [], bodyMeasurements: [], deletedWorkouts: [], language: 'en', theme: 'system', unit: 'kg' },
         currentWorkout: null,
         isWorkoutActive: false,
         workoutStartTime: null,
