@@ -89,14 +89,6 @@ export default function WorkoutDetailPage() {
     }
   };
 
-  const resetTimer = () => {
-    stopTimer();
-    setTimerDone(false);
-    setElapsedTime(0);
-    accumulatedRef.current = 0;
-    startTimeRef.current = null;
-  };
-
   const startEdit = () => {
     if (!workout) return;
     setDraft(JSON.parse(JSON.stringify(workout)));
@@ -218,11 +210,6 @@ export default function WorkoutDetailPage() {
               ✏️ {t('Edit')}
             </Button>
           )}
-          {!editing && (
-            <Button variant="danger" className="border-2 border-red-600 dark:border-red-400 text-red-600 dark:text-red-400" onClick={() => setShowDeleteConfirm(true)}>
-              🗑️ {t('Move to Trash')}
-            </Button>
-          )}
           {!isRunning && (
             <Button variant="secondary" onClick={startTimer}>
               ⏱️ {t('Start Timer')}
@@ -233,9 +220,11 @@ export default function WorkoutDetailPage() {
               ⏸️ {t('Pause Timer')}
             </Button>
           )}
-          <Button variant="ghost" onClick={resetTimer}>
-            {t('🔄 Reset')}
-          </Button>
+          {!editing && (
+            <Button variant="secondary" onClick={() => setShowDeleteConfirm(true)}>
+              🗑️ {t('Delete')}
+            </Button>
+          )}
           <Button onClick={() => router.back()}>
             ← {t('Back')}
           </Button>
