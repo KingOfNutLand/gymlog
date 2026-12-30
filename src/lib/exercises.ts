@@ -399,6 +399,32 @@ export const exercises: Exercise[] = [
     metValue: 3.5
   },
   {
+    id: 'bent_arm_sagittal_pullover',
+    name: { th: 'ซาจิจจัล พูลออเวอร์ งอศอก', en: 'Bent-Arm Sagittal Pullover' },
+    // Bent-Arm Sagittal Pullover: พูลออเวอร์งอศอกระนาบซาจิจจัล (หันหน้าเข้าเครื่อง ดึงต้นแขนจากด้านหน้าลงหลัง)
+    primaryMuscles: ['Lats'],
+    secondaryMuscles: ['Chest', 'Triceps'],
+    equipment: ['Cable Machine', 'Dumbbell'],
+    instructions: {
+      th: 'งอศอกค้างราว 90 องศา หันหน้าเข้าเครื่อง รอกสูงเหนือหัว ดึงต้นแขนจากด้านหน้าลงและไปด้านหลังจนชิดลำตัว ลำตัวนิ่ง ควบคุมช้าๆ แล้วสลับข้าง',
+      en: 'Keep elbow bent and locked at ~90 deg, face the stack with the pulley above head height, pull the upper arm from in front of the torso down and back to your side, torso still, slow control, alternate sides'
+    },
+    metValue: 3.5
+  },
+  {
+    id: 'bent_arm_frontal_pullover',
+    name: { th: 'ฟรอนทัล พูลออเวอร์ งอศอก', en: 'Bent-Arm Frontal Pullover' },
+    // Bent-Arm Frontal Pullover: พูลออเวอร์งอศอกระนาบฟรอนทัล (ยืนเฉียง ดึงต้นแขนจากด้านข้างลงชิดชายโครง)
+    primaryMuscles: ['Lats', 'Chest'],
+    secondaryMuscles: ['Triceps'],
+    equipment: ['Cable Machine', 'Dumbbell'],
+    instructions: {
+      th: 'งอศอกค้างราว 90 องศา ยืนเฉียงกับเครื่อง รอกระดับไหล่ ดึงต้นแขนจากด้านข้างลงมาชิดชายโครง ลำตัวนิ่ง ควบคุมช้าๆ แล้วสลับข้าง',
+      en: 'Keep elbow bent and locked at ~90 deg, stand side-on with the pulley at shoulder height, pull the upper arm from out at the side down toward your ribs, torso still, slow control, alternate sides'
+    },
+    metValue: 3.5
+  },
+  {
     id: 'push_up',
     name: { th: 'พุชอัพ', en: 'Push-up' },
     primaryMuscles: ['Chest', 'Triceps', 'Front Delts'],
