@@ -28,7 +28,9 @@ interface StoreState {
   updateSet: (exerciseId: string, setId: string, updates: Partial<WorkoutSet>) => void;
   removeSet: (exerciseId: string, setId: string) => void;
   reorderExercises: (exerciseIds: string[]) => void;
+  moveExercise: (exerciseId: string, step: number) => void;
   reorderSets: (exerciseId: string, setIds: string[]) => void;
+  addExerciseWithSets: (exerciseId: string, setCount: number) => void;
   setWorkoutNotes: (notes: string) => void;
   setExerciseNotes: (exerciseId: string, notes: string) => void;
   addBodyMeasurement: (measurement: BodyMeasurement) => Promise<void>;
@@ -268,6 +270,32 @@ export const useStore = create<StoreState>()(
           },
         };
       }),
+      addExerciseWithSets: (exerciseId, setCount) => set((state) => {
+        if (!state.currentWorkout) return state;
+        const exercise = state.allExercises.find(e => e.id === exerciseId);
+        if (!exercise) return state;
+        const sets = Array.from({ length: setCount }).map((_, i) => ({
+          id: generateId(),
+          exerciseId: exercise.id,
+          reps: 10,
+          weight: 0,
+          completed: false,
+          order: i,
+        }));
+        const newExercise: WorkoutExercise = {
+          id: generateId(),
+          exerciseId: exercise.id,
+          name: exercise.name,
+          sets,
+          order: state.currentWorkout.exercises.length,
+        };
+        return {
+          currentWorkout: {
+            ...state.currentWorkout,
+            exercises: [...state.currentWorkout.exercises, newExercise],
+          },
+        };
+      }),
 
       removeExerciseFromWorkout: (exerciseId) => set((state) => {
         if (!state.currentWorkout) return state;
@@ -346,6 +374,23 @@ export const useStore = create<StoreState>()(
           currentWorkout: {
             ...state.currentWorkout,
             exercises: exerciseIds.map((id, i) => ({ ...exerciseMap.get(id)!, order: i })),
+          },
+        };
+      }),
+
+      moveExercise: (exerciseId, step) => set((state) => {
+        if (!state.currentWorkout) return state;
+        const exercises = [...state.currentWorkout.exercises];
+        const index = exercises.findIndex(e => e.id === exerciseId);
+        if (index === -1) return state;
+        const newIndex = Math.max(0, Math.min(exercises.length - 1, index + step));
+        if (newIndex === index) return state;
+        const [moved] = exercises.splice(index, 1);
+        exercises.splice(newIndex, 0, moved);
+        return {
+          currentWorkout: {
+            ...state.currentWorkout,
+            exercises: exercises.map((e, i) => ({ ...e, order: i })),
           },
         };
       }),

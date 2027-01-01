@@ -3,8 +3,9 @@ import { Card, Button } from '@/components/ui';
 import { useStore } from '@/lib/store';
 import { useT } from '@/lib/i18n';
 import { useLang } from '@/lib/i18n';
-import { pickName } from '@/lib/utils';
-import { fmtWt } from '@/lib/utils';
+import { pickName } from '@/lib/i18n';
+import { fmtWt } from '@/lib/units';
+import { SetRow } from './SetRow';
 import type { WorkoutExercise, WorkoutSet } from '@/types';
 
 interface ExerciseItemProps {
@@ -25,6 +26,7 @@ export function ExerciseItem({
   onAddSet,
   onUpdateSet,
   onRemoveSet,
+  onRemoveExercise,
   onStartRestTimer,
   onSetNotes,
   onReorderExercise,

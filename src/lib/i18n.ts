@@ -82,6 +82,7 @@ const th: Record<string, string> = {
   'Repeat last workout': 'เล่นซ้ำจากครั้งก่อน',
   'Last workout': 'เวิร์กเอาต์ล่าสุด',
   '{n} exercises': '{n} ท่า',
+  exercises: 'ท่า',
   'Start →': 'เริ่ม →',
   Streak: 'สตรีค',
   'Last 7 days': '7 วันล่าสุด',
@@ -256,6 +257,11 @@ const th: Record<string, string> = {
   'Exercise notes...': 'บันทึกท่า...',
   '+1 min': '+1 นาที',
   '{done}/{total} sets': '{done}/{total} เซต',
+  'Templates': 'เทมเพลต',
+  'Select Template': 'เลือกเทมเพลต',
+  'Load Template': 'โหลดเทมเพลต',
+  'Start from template?': 'เริ่มจากเทมเพลต?',
+  'This will clear current workout.': 'จะล้างการฝึกปัจจุบัน',
 
   // Workout detail
   'Workout not found': 'ไม่พบเวิร์กเอาต์',
