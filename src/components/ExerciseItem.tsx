@@ -74,14 +74,6 @@ export function ExerciseItem({
           </Button>
         </div>
       </div>
-      <div className="flex gap-2 mb-4">
-        <Button variant="ghost" size="sm" onClick={() => onReorderExercise(exercise.id, -1)} title="Move up">
-          ⬆️ {t('Move up')}
-        </Button>
-        <Button variant="ghost" size="sm" onClick={() => onReorderExercise(exercise.id, 1)} title="Move down">
-          ⬇️ {t('Move down')}
-        </Button>
-      </div>
       {/* Sets */}
       <div className="space-y-2 mb-4">
         {exercise.sets.map((set, setIndex) => (
@@ -127,5 +119,3 @@ export function ExerciseItem({
     </Card>
   );
 }
-
-// Keep SetRow as is (from original file)

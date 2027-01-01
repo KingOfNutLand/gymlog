@@ -134,6 +134,7 @@ export const useStore = create<StoreState>()(
               id: generateId(),
               exerciseId: ex.exerciseId,
               name: ex.name,
+              notes: ex.notes, // Preserve exercise notes
               sets: ex.sets.map((s, j) => ({
                 id: generateId(),
                 exerciseId: ex.exerciseId,
@@ -188,12 +189,16 @@ export const useStore = create<StoreState>()(
         if (!state.isWorkoutActive) return state;
         if (state.workoutTimerRunning) {
           const extra = state.workoutLastResumeAt ? Date.now() - state.workoutLastResumeAt : 0;
+          // Guard against double-pause: if extra is negative or unreasonably large, ignore
+          if (extra < 0 || extra > 60 * 60 * 1000) return state;
           return {
             workoutTimerRunning: false,
             workoutAccumulatedMs: state.workoutAccumulatedMs + extra,
             workoutLastResumeAt: null,
           };
         }
+        // Guard against double-start
+        if (state.workoutLastResumeAt !== null) return state;
         return { workoutTimerRunning: true, workoutLastResumeAt: Date.now() };
       }),
 
@@ -238,6 +243,10 @@ export const useStore = create<StoreState>()(
           workoutLastResumeAt: null,
           userData 
         });
+        
+        // Clean up audio context when workout ends
+        const { closeAudioContext } = await import('@/lib/alarm');
+        closeAudioContext();
         
         return completedWorkout;
       },
@@ -373,7 +382,11 @@ export const useStore = create<StoreState>()(
         return {
           currentWorkout: {
             ...state.currentWorkout,
-            exercises: exerciseIds.map((id, i) => ({ ...exerciseMap.get(id)!, order: i })),
+            exercises: exerciseIds.map((id, i) => {
+              const exercise = exerciseMap.get(id);
+              if (!exercise) return { id, order: i } as any; // Should not happen, but safe fallback
+              return { ...exercise, order: i };
+            }),
           },
         };
       }),
@@ -406,7 +419,11 @@ export const useStore = create<StoreState>()(
               const setMap = new Map(ex.sets.map(s => [s.id, s]));
               return {
                 ...ex,
-                sets: setIds.map((id, i) => ({ ...setMap.get(id)!, order: i })),
+                sets: setIds.map((id, i) => {
+                  const set = setMap.get(id);
+                  if (!set) return { id, order: i } as any; // Should not happen, but safe fallback
+                  return { ...set, order: i };
+                }),
               };
             }),
           },
@@ -602,9 +619,19 @@ export const useStore = create<StoreState>()(
         const userData = persisted.userData;
         const customExercises = userData?.customExercises ?? [];
         // Refresh pauses the clock: bank whatever ran since the last resume, then don't auto-restart.
-        const bankedMs = persisted.workoutTimerRunning && persisted.workoutLastResumeAt
-          ? (persisted.workoutAccumulatedMs ?? 0) + (Date.now() - persisted.workoutLastResumeAt)
-          : persisted.workoutAccumulatedMs ?? 0;
+        // FIX: Don't add ALL elapsed time since app close. Only add time if the timer was actually
+        // running and we're hydrating within a reasonable window (e.g., < 1 hour).
+        // If app was closed for a long time, just keep the accumulated time as-is.
+        const now = Date.now();
+        const MAX_REASONABLE_GAP = 60 * 60 * 1000; // 1 hour
+        let bankedMs = persisted.workoutAccumulatedMs ?? 0;
+        if (persisted.workoutTimerRunning && persisted.workoutLastResumeAt) {
+          const gap = now - persisted.workoutLastResumeAt;
+          if (gap > 0 && gap < MAX_REASONABLE_GAP) {
+            bankedMs += gap;
+          }
+          // If gap is too large, don't add it - timer was likely not actually running
+        }
         return {
           ...currentState,
           ...persisted,

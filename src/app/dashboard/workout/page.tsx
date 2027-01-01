@@ -6,7 +6,7 @@ import { fmtWt, toKg } from '@/lib/units';
 import { useStore } from '@/lib/store';
 import { Button, Card, CardTitle, Input, Select, ExerciseItem, SetRow } from '@/components/ui';
 import { WorkoutDay, WorkoutExercise, WorkoutSet } from '@/types';
-import { localeTag, pickName, useLang, useMuscle, useT } from '@/lib/i18n';
+import { localeTag, pickName, useLang, useMuscle, useT, musclesTh } from '@/lib/i18n';
 import { playChime, startVibrateLoop, stopVibrateLoop, primeAlarmAudio, scheduleChime, cancelScheduledChime, getSharedAudioCtx } from '@/lib/alarm';
 import { templates } from '@/lib/templates';
 
@@ -61,8 +61,10 @@ export default function WorkoutPage() {
   const [countdownEndsAt, setCountdownEndsAt] = useState<number | null>(null);
   const [countdownRunning, setCountdownRunning] = useState(false);
   const [countdownDone, setCountdownDone] = useState(false);
-  // True while any alarm-capable timer is running; keeps the audio keep-alive alive.
-  const [alarmArmed, setAlarmArmed] = useState(false);
+  // True while rest timer is active; keeps the audio keep-alive alive.
+  const [restTimerArmed, setRestTimerArmed] = useState(false);
+  // True while countdown timer is active; keeps the audio keep-alive alive.
+  const [countdownArmed, setCountdownArmed] = useState(false);
   const [editingNotes, setEditingNotes] = useState<string | null>(null);
   const notesInputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -70,9 +72,13 @@ export default function WorkoutPage() {
   const filteredExercises = allExercises.filter(ex => 
     ex.name.en.toLowerCase().includes(searchQuery.toLowerCase()) ||
     ex.name.th.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    ex.primaryMuscles.some(m => m.toLowerCase().includes(searchQuery.toLowerCase()))
+    ex.primaryMuscles.some(m => 
+      m.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (lang === 'th' && musclesTh[m]?.toLowerCase().includes(searchQuery.toLowerCase()))
+    )
   ).filter(ex => !selectedMuscle || ex.primaryMuscles.includes(selectedMuscle) || ex.secondaryMuscles.includes(selectedMuscle));
 
+  // Muscle groups for filter dropdown - use English values but display translated
   const muscleGroups = [...new Set(allExercises.flatMap(e => e.primaryMuscles))].sort();
 
   const workoutActive = isWorkoutActive && !!currentWorkout;
@@ -102,13 +108,16 @@ export default function WorkoutPage() {
     if (!alarmOn) return;
     playChime();
     startVibrateLoop();
+    // Reset armed states when alarm fires
+    if (restTimerArmed) setRestTimerArmed(false);
+    if (countdownArmed) setCountdownArmed(false);
     return stopVibrateLoop;
   }, [alarmOn]);
 
   // Keep a silent audio loop running while any timer is active so the audio
   // thread stays alive with the screen off, and the scheduled chime still fires.
   useEffect(() => {
-    if (!alarmArmed) return;
+    if (!restTimerArmed && !countdownArmed) return;
     const audioCtx = getSharedAudioCtx();
     if (!audioCtx) return;
     const osc = audioCtx.createOscillator();
@@ -117,8 +126,11 @@ export default function WorkoutPage() {
     osc.connect(gain);
     gain.connect(audioCtx.destination);
     osc.start();
-    return () => osc.stop();
-  }, [alarmArmed]);
+    return () => {
+      osc.stop();
+      gain.disconnect();
+    };
+  }, [restTimerArmed, countdownArmed]);
 
   // Countdown runs off its own deadline; pause simply stops tracking it.
   useEffect(() => {
@@ -145,13 +157,13 @@ export default function WorkoutPage() {
     // so it fires on time even with the screen off and JS timers throttled.
     primeAlarmAudio();
     scheduleChime(endsAt);
-    setAlarmArmed(true);
+    setRestTimerArmed(true);
   };
 
   const handleCancelRestTimer = () => {
     cancelScheduledChime();
     setRestTimer(null);
-    setAlarmArmed(false);
+    setRestTimerArmed(false);
   };
 
   // Countdown timer (global, not per-set)
@@ -163,6 +175,7 @@ export default function WorkoutPage() {
       cancelScheduledChime();
       setCountdownRunning(false);
       setCountdownEndsAt(null);
+      setCountdownArmed(false);
       return;
     }
     // Seed from the inputs only when starting from 0:00.
@@ -177,7 +190,7 @@ export default function WorkoutPage() {
     // so it fires on time even with the screen off and JS timers throttled.
     primeAlarmAudio();
     scheduleChime(endsAt);
-    setAlarmArmed(true);
+    setCountdownArmed(true);
   };
 
   const handleCountdownReset = () => {
@@ -186,7 +199,7 @@ export default function WorkoutPage() {
     setCountdownEndsAt(null);
     setCountdownDone(false);
     setCountdownRemaining(countdownSeed);
-    setAlarmArmed(false);
+    setCountdownArmed(false);
   };
 
   const handleCountdownStop = () => {
@@ -194,7 +207,7 @@ export default function WorkoutPage() {
     setCountdownDone(false);
     setCountdownEndsAt(null);
     setCountdownRemaining(0);
-    setAlarmArmed(false);
+    setCountdownArmed(false);
   };
 
   const handleAddSet = (exerciseId: string) => {
@@ -279,13 +292,13 @@ export default function WorkoutPage() {
                   ref={notesInputRef}
                   value={editingNotes}
                   onChange={(e) => setEditingNotes(e.target.value)}
-                  onBlur={() => { if (editingNotes !== null && currentWorkout) { setExerciseNotes(currentWorkout.id, editingNotes); setEditingNotes(null); } }}
+                  onBlur={() => { if (editingNotes !== null && currentWorkout) { setWorkoutNotes(editingNotes); setEditingNotes(null); } }}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); notesInputRef.current?.blur(); } }}
                   className="flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none min-h-[60px]"
                   placeholder={t('Workout notes...')}
                   autoFocus
                 />
-                <Button size="sm" onClick={() => { if (currentWorkout) { setExerciseNotes(currentWorkout.id, editingNotes); setEditingNotes(null); } }}>
+                <Button size="sm" onClick={() => { if (currentWorkout) { setWorkoutNotes(editingNotes); setEditingNotes(null); } }}>
                   {t('Save')}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setEditingNotes(null)}>
@@ -428,13 +441,22 @@ export default function WorkoutPage() {
                 <button
                   key={tmpl.id}
                   onClick={() => {
-                    // Load template exercises into current workout
-                    if (currentWorkout) {
-                      tmpl.exercises.forEach((ex) => {
-                        addExerciseWithSets(ex.exerciseId, ex.sets || 3);
-                      });
+                    if (confirm(t('Clear current workout and load this template?'))) {
+                      // Clear current workout first, then load template exercises
+                      if (currentWorkout) {
+                        // Remove all exercises from current workout
+                        currentWorkout.exercises.forEach(ex => {
+                          removeExerciseFromWorkout(ex.id);
+                        });
+                      }
+                      // Load template exercises into current workout
+                      if (currentWorkout) {
+                        tmpl.exercises.forEach((ex) => {
+                          addExerciseWithSets(ex.exerciseId, ex.sets || 3);
+                        });
+                      }
+                      setShowTemplateModal(false);
                     }
-                    setShowTemplateModal(false);
                   }}
                   className="w-full text-left p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                 >
@@ -464,7 +486,7 @@ export default function WorkoutPage() {
               <Button variant={restTimerFinished ? 'danger' : 'secondary'} className="flex-1" onClick={handleCancelRestTimer}>
                 {restTimerFinished ? `⏹ ${t('Stop')}` : t('Cancel')}
               </Button>
-              <Button variant={restTimerFinished ? 'secondary' : 'primary'} className="flex-1" onClick={() => { setNow(Date.now()); setRestTimer(prev => prev ? { ...prev, endsAt: Math.max(prev.endsAt, Date.now()) + 60000 } : null); }}>
+              <Button variant={restTimerFinished ? 'secondary' : 'primary'} className="flex-1" onClick={(e) => { e.stopPropagation(); setNow(Date.now()); setRestTimer(prev => prev ? { ...prev, endsAt: Date.now() + 60000 } : null); }}>
                 {t('+1 min')}
               </Button>
             </div>

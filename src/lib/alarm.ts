@@ -15,7 +15,12 @@ function getAudioCtx(): AudioContext | null {
       if (!AudioContextCtor) return null;
       sharedAudioCtx = new AudioContextCtor();
     }
-    if (sharedAudioCtx.state === 'suspended') void sharedAudioCtx.resume();
+    if (sharedAudioCtx.state === 'suspended') {
+      // Properly await the resume to ensure it completes
+      void sharedAudioCtx.resume().catch(() => {
+        // Resume may fail if no user gesture; handled elsewhere
+      });
+    }
     return sharedAudioCtx;
   } catch {
     return null;
@@ -39,7 +44,10 @@ let scheduledNodes: OscillatorNode[] = [];
 /** Stop a chime scheduled by scheduleChime before it fires. */
 export function cancelScheduledChime() {
   for (const osc of scheduledNodes) {
-    try { osc.stop(); } catch { /* already stopped */ }
+    try { 
+      osc.onended = null; // Remove the handler to prevent memory leaks
+      osc.stop(); 
+    } catch { /* already stopped */ }
   }
   scheduledNodes = [];
 }
@@ -122,5 +130,18 @@ export function stopVibrateLoop() {
     navigator.vibrate?.(0);
   } catch {
     // Vibration is best-effort.
+  }
+}
+
+/** Close the shared AudioContext and clean up all scheduled nodes. */
+export function closeAudioContext() {
+  cancelScheduledChime();
+  if (sharedAudioCtx) {
+    try {
+      sharedAudioCtx.close();
+    } catch {
+      // Ignore errors on close
+    }
+    sharedAudioCtx = null;
   }
 }

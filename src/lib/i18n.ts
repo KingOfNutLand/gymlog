@@ -300,7 +300,7 @@ const th: Record<string, string> = {
 };
 
 // Muscle names are data identifiers (English) that also collide with UI words like "Back".
-const musclesTh: Record<string, string> = {
+export const musclesTh: Record<string, string> = {
   Abs: 'หน้าท้อง',
   Arms: 'แขน',
   Back: 'หลัง',
