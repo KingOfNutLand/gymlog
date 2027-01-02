@@ -61,7 +61,7 @@ export function SetRow({
         variant={set.completed ? 'primary' : 'ghost'}
         size="sm"
         onClick={handleToggleComplete}
-        className="w-10 h-10 flex-shrink-0"
+        className="w-11 h-11 flex-shrink-0"
       >
         {set.completed ? '✓' : '○'}
       </Button>
