@@ -66,7 +66,7 @@ export function Header() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="md:hidden p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-menu"
               aria-label={t('Toggle menu')}
@@ -93,7 +93,7 @@ export function Header() {
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
                     className={`
-                      flex items-center gap-3 px-3.5 py-3 rounded-xl text-base font-medium transition-colors
+                      flex items-center gap-3 px-3.5 py-3 min-h-[48px] rounded-xl text-base font-medium transition-colors
                       ${isActive
                         ? 'bg-emerald-50 text-emerald-700 shadow-[inset_0_0_0_1px_rgb(16_185_129/0.20)] dark:bg-emerald-900/30 dark:text-emerald-300'
                         : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
