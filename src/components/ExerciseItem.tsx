@@ -43,33 +43,33 @@ export function ExerciseItem({
   return (
     <Card variant="outlined" padding="md" className="relative">
       {/* Exercise Header */}
-      <div className="flex items-start justify-between gap-4 mb-4">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
         <div className="flex items-center gap-3 flex-1 min-w-0">
           <span className="w-8 h-8 flex items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 font-bold text-lg shrink-0">
             {exerciseIndex + 1}
           </span>
           <div className="min-w-0">
-            <h3 className="font-semibold text-slate-900 dark:text-white break-words">{pickName(exercise.name, lang)}</h3>
+            <h3 className="font-semibold text-base sm:text-lg text-slate-900 dark:text-white break-words">{pickName(exercise.name, lang)}</h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-2">
               <span>{t('{done}/{total} sets', { done: completedSets, total: exercise.sets.length })}</span>
               {totalVolume > 0 && <span className="text-emerald-600 dark:text-emerald-400 font-medium">• {fmtWt(totalVolume, unit).toLocaleString()} {t('vol')}</span>}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <Button variant="ghost" size="sm" onClick={() => setEditingNotes(exercise.notes || '')}>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Button variant="ghost" size="sm" onClick={() => setEditingNotes(exercise.notes || '')} className="min-h-[44px] px-3">
             📝 {t('Notes')}
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => onReorderExercise(exercise.id, -1)} title="Move up">
+          <Button variant="ghost" size="sm" onClick={() => onReorderExercise(exercise.id, -1)} title="Move up" className="min-h-[44px] min-w-[44px] px-3">
             ⬆️ {t('Move up')}
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => onReorderExercise(exercise.id, 1)} title="Move down">
+          <Button variant="ghost" size="sm" onClick={() => onReorderExercise(exercise.id, 1)} title="Move down" className="min-h-[44px] min-w-[44px] px-3">
             ⬇️ {t('Move down')}
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => onAddSet(exercise.id)}>
+          <Button variant="ghost" size="sm" onClick={() => onAddSet(exercise.id)} className="min-h-[44px] px-3">
             {t('+ Set')}
           </Button>
-          <Button variant="danger" size="sm" onClick={() => onRemoveExercise(exercise.id)}>
+          <Button variant="danger" size="sm" onClick={() => onRemoveExercise(exercise.id)} className="min-h-[44px] px-3">
             🗑️ {t('Delete')}
           </Button>
         </div>

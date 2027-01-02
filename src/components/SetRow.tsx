@@ -71,11 +71,12 @@ export function SetRow({
           <label className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">{t('Reps')}</label>
           <Input
             type="number"
+            inputMode="numeric"
             value={editingReps}
             onChange={(e) => setEditingReps(e.target.value)}
             onBlur={handleSaveReps}
             onKeyDown={(e) => { if (e.key === 'Enter') handleSaveReps(); }}
-            className="w-20 px-2 py-1.5 text-center text-sm"
+            className="w-20 px-2 py-2 text-center text-base"
             min="0"
             max="999"
           />
@@ -85,18 +86,19 @@ export function SetRow({
           <label className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">{t('Weight')}</label>
           <Input
             type="number"
+            inputMode="decimal"
             step="0.5"
             value={editingWeight}
             onChange={(e) => setEditingWeight(e.target.value)}
             onBlur={handleSaveWeight}
             onKeyDown={(e) => { if (e.key === 'Enter') handleSaveWeight(); }}
-            className="w-24 px-2 py-1.5 text-center text-sm"
+            className="w-24 px-2 py-2 text-center text-base"
             min="0"
             max="999"
           />
         </div>
 
-        <Button variant="ghost" size="sm" onClick={() => setShowingRPE(!showingRPE)} className="flex items-center gap-1 px-2 py-1.5">
+        <Button variant="ghost" size="sm" onClick={() => setShowingRPE(!showingRPE)} className="flex items-center gap-1 px-3 py-2 min-h-[44px]">
           {showingRPE ? '📏' : '📏'} 
           {showingRPE ? (set.rpe ? `${set.rpe}` : 'RPE') : (set.rpe ? `${set.rpe}` : 'RPE')}
         </Button>
@@ -105,6 +107,7 @@ export function SetRow({
           <div className="flex items-center gap-2">
             <Input
               type="number"
+              inputMode="decimal"
               step="0.5"
               min="1"
               max="10"
@@ -112,7 +115,7 @@ export function SetRow({
               onChange={(e) => setEditingRPE(e.target.value)}
               onBlur={handleSaveRPE}
               onKeyDown={(e) => { if (e.key === 'Enter') handleSaveRPE(); }}
-              className="w-20 px-2 py-1.5 text-center text-sm"
+              className="w-20 px-2 py-2 text-center text-base"
               autoFocus
             />
           </div>
@@ -120,10 +123,10 @@ export function SetRow({
       </div>
 
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="sm" onClick={() => onStartRestTimer(exerciseId, set.id)}>
+        <Button variant="ghost" size="sm" onClick={() => onStartRestTimer(exerciseId, set.id)} className="min-h-[44px] px-3">
           ⏱️ {t('Rest')}
         </Button>
-        <Button variant="ghost" size="sm" onClick={() => onRemove(exerciseId, set.id)}>
+        <Button variant="ghost" size="sm" onClick={() => onRemove(exerciseId, set.id)} className="min-h-[44px] min-w-[44px] px-3">
           🗑️
         </Button>
       </div>

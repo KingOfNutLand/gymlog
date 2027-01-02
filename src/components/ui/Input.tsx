@@ -22,9 +22,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         <input
           ref={ref}
           id={inputId}
+          inputMode={props.type === 'number' ? 'numeric' : undefined}
           className={`
-            w-full px-4 py-2.5 rounded-lg border bg-white dark:bg-slate-900
-            text-slate-900 dark:text-slate-100 placeholder-slate-400
+            w-full px-4 py-3 rounded-lg border bg-white dark:bg-slate-900
+            text-base text-slate-900 dark:text-slate-100 placeholder-slate-400
             transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0
             disabled:opacity-50 disabled:cursor-not-allowed
             ${error 

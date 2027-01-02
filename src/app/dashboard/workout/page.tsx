@@ -355,12 +355,12 @@ export default function WorkoutPage() {
       {/* Exercise Selection Modal */}
       {showExerciseModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => setShowExerciseModal(false)}>
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[80vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700 sticky top-0 bg-white dark:bg-slate-900 rounded-t-2xl">
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">
                 {t('Select Exercise')}
               </h2>
-              <button onClick={() => setShowExerciseModal(false)} className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+              <button onClick={() => setShowExerciseModal(false)} className="p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -427,7 +427,7 @@ export default function WorkoutPage() {
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">
                 {t('Select Template')}
               </h2>
-              <button onClick={() => setShowTemplateModal(false)} className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+              <button onClick={() => setShowTemplateModal(false)} className="p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -436,7 +436,7 @@ export default function WorkoutPage() {
             <p className="text-slate-500 dark:text-slate-400 mb-4 text-sm">
               {t('Start from template?')} {t('This will clear current workout.')}
             </p>
-            <div className="space-y-2">
+            <div className="space-y-3">
               {templates.map((tmpl) => (
                 <button
                   key={tmpl.id}
@@ -458,7 +458,7 @@ export default function WorkoutPage() {
                       setShowTemplateModal(false);
                     }
                   }}
-                  className="w-full text-left p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                  className="w-full text-left p-4 min-h-[60px] rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors active:bg-slate-100 dark:active:bg-slate-700"
                 >
                   <p className="font-medium text-slate-900 dark:text-white">{pickName(tmpl.name, lang)}</p>
                   <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
@@ -474,7 +474,7 @@ export default function WorkoutPage() {
       {/* Rest Timer Modal */}
       {restTimer && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={handleCancelRestTimer}>
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-8 text-center" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 sm:p-8 text-center pb-safe" onClick={(e) => e.stopPropagation()}>
             <div className="text-6xl mb-4">⏱️</div>
             <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
               {restTimerFinished ? t("Time's up!") : t('Rest')}
@@ -482,11 +482,11 @@ export default function WorkoutPage() {
             <div className={`text-5xl font-mono tabular-nums mb-6 ${restTimerFinished ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
               {formatRestTime(restSeconds)}
             </div>
-            <div className="flex gap-3">
-              <Button variant={restTimerFinished ? 'danger' : 'secondary'} className="flex-1" onClick={handleCancelRestTimer}>
+            <div className="flex gap-3 sm:gap-4">
+              <Button variant={restTimerFinished ? 'danger' : 'secondary'} className="flex-1 min-h-[52px]" onClick={handleCancelRestTimer}>
                 {restTimerFinished ? `⏹ ${t('Stop')}` : t('Cancel')}
               </Button>
-              <Button variant={restTimerFinished ? 'secondary' : 'primary'} className="flex-1" onClick={(e) => { e.stopPropagation(); setNow(Date.now()); setRestTimer(prev => prev ? { ...prev, endsAt: Date.now() + 60000 } : null); }}>
+              <Button variant={restTimerFinished ? 'secondary' : 'primary'} className="flex-1 min-h-[52px]" onClick={(e) => { e.stopPropagation(); setNow(Date.now()); setRestTimer(prev => prev ? { ...prev, endsAt: Date.now() + 60000 } : null); }}>
                 {t('+1 min')}
               </Button>
             </div>
@@ -496,12 +496,12 @@ export default function WorkoutPage() {
       {/* Finish Confirm Modal */}
       {showFinishConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => setShowFinishConfirm(false)}>
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 text-center" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 text-center pb-safe" onClick={(e) => e.stopPropagation()}>
             <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{t('Finish Workout')}</h3>
             <p className="text-slate-500 dark:text-slate-400 mb-6">{t('Finish Confirmation', { n: totalSets })}</p>
-            <div className="flex gap-3 justify-center">
-              <Button variant="ghost" onClick={() => setShowFinishConfirm(false)}>{t('Cancel')}</Button>
-              <Button variant="primary" onClick={handleConfirmFinish}>{t('Finish')}</Button>
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
+              <Button variant="ghost" className="min-h-[48px]" onClick={() => setShowFinishConfirm(false)}>{t('Cancel')}</Button>
+              <Button variant="primary" className="min-h-[48px]" onClick={handleConfirmFinish}>{t('Finish')}</Button>
             </div>
           </div>
         </div>
